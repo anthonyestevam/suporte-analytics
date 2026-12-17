@@ -11,12 +11,13 @@ export default function AccountSettings() {
   const [success, setSuccess] = useState('')
 
   if (!account) return null
+  const activeAccount = account
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
     setSuccess('')
-    if (await hashPassword(currentPassword) !== account.passwordHash) {
+    if (await hashPassword(currentPassword) !== activeAccount.passwordHash) {
       setError('A senha atual está incorreta.')
       return
     }
@@ -28,8 +29,9 @@ export default function AccountSettings() {
       setError('A confirmação da nova senha não corresponde.')
       return
     }
-    const updated = getAccounts().map((item) => item.id === account.id
-      ? { ...item, passwordHash: await hashPassword(password) }
+    const passwordHash = await hashPassword(password)
+    const updated = getAccounts().map((item) => item.id === activeAccount.id
+      ? { ...item, passwordHash }
       : item)
     saveAccounts(updated)
     setCurrentPassword('')
@@ -42,7 +44,7 @@ export default function AccountSettings() {
     <main className="page">
       <form className="card account-settings" onSubmit={submit}>
         <h1>Minha conta</h1>
-        <p className="muted">{account.firstName} {account.lastName} · {account.email}</p>
+        <p className="muted">{activeAccount.firstName} {activeAccount.lastName} · {activeAccount.email}</p>
         <h3>Alterar senha</h3>
         <label>Senha atual<input className="input" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></label>
         <label>Nova senha<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
