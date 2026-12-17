@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { Account, createId, getAccounts, hashPassword, saveAccounts } from '../auth'
+import { Account, createId, getAccounts, hashPassword, isStrongPassword, passwordPolicyMessage, saveAccounts } from '../auth'
 
 export default function Admin() {
   const [tab, setTab] = useState<'create' | 'users'>('create')
@@ -18,7 +18,7 @@ export default function Admin() {
     event.preventDefault()
     setError('')
     setSuccess('')
-    if (form.password.length < 6) return setError('A senha deve ter pelo menos 6 caracteres.')
+    if (!isStrongPassword(form.password)) return setError(passwordPolicyMessage)
     if (form.password !== form.confirmPassword) return setError('A confirmação da senha não corresponde.')
     const email = form.email.trim().toLowerCase()
     if (getAccounts().some((account) => account.email.toLowerCase() === email)) return setError('Já existe uma conta com este e-mail.')
@@ -55,7 +55,7 @@ export default function Admin() {
       return
     }
     if (editForm.password || editForm.confirmPassword) {
-      if (editForm.password.length < 6) return setError('A nova senha deve ter pelo menos 6 caracteres.')
+      if (!isStrongPassword(editForm.password)) return setError(passwordPolicyMessage)
       if (editForm.password !== editForm.confirmPassword) return setError('A confirmação da nova senha não corresponde.')
     }
     const passwordHash = editForm.password ? await hashPassword(editForm.password) : undefined

@@ -53,3 +53,9 @@ export async function hashPassword(password: string) {
 export function createId() {
   return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
+
+export function isStrongPassword(password: string) {
+  return password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password)
+}
+
+export const passwordPolicyMessage = 'A senha deve ter pelo menos 8 caracteres, incluindo letras e números.'

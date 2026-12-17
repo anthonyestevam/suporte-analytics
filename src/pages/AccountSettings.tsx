@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react'
-import { getAccounts, getSession, hashPassword, saveAccounts } from '../auth'
+import { getAccounts, getSession, hashPassword, isStrongPassword, passwordPolicyMessage, saveAccounts } from '../auth'
 
 export default function AccountSettings() {
   const session = getSession()
@@ -21,8 +21,8 @@ export default function AccountSettings() {
       setError('A senha atual está incorreta.')
       return
     }
-    if (password.length < 6) {
-      setError('A nova senha deve ter pelo menos 6 caracteres.')
+    if (!isStrongPassword(password)) {
+      setError(passwordPolicyMessage)
       return
     }
     if (password !== confirmPassword) {

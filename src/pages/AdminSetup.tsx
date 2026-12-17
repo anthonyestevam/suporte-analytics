@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createId, hashPassword, saveAccounts, setSession } from '../auth'
+import { createId, hashPassword, isStrongPassword, passwordPolicyMessage, saveAccounts, setSession } from '../auth'
 
 export default function AdminSetup({ onAuthenticated }: { onAuthenticated: () => void }) {
   const navigate = useNavigate()
@@ -14,7 +14,7 @@ export default function AdminSetup({ onAuthenticated }: { onAuthenticated: () =>
   async function submit(event: FormEvent) {
     event.preventDefault()
     setError('')
-    if (form.password.length < 6) return setError('A senha deve ter pelo menos 6 caracteres.')
+    if (!isStrongPassword(form.password)) return setError(passwordPolicyMessage)
     if (form.password !== form.confirmPassword) return setError('A confirmação da senha não corresponde.')
     const account = {
       id: createId(),
