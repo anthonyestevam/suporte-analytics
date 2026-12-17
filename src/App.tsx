@@ -2,31 +2,62 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import ClientPage from './pages/ClientPage'
+import Login from './pages/Login'
+import AdminSetup from './pages/AdminSetup'
+import Admin from './pages/Admin'
+import { clearSession, getAccounts, getSession } from './auth'
 
 type Theme = 'dark' | 'light'
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) ?? 'dark')
+  const [sessionVersion, setSessionVersion] = useState(0)
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('theme', theme)
   }, [theme])
 
+  const accounts = getAccounts()
+  const hasAdmin = accounts.some((account) => account.role === 'admin')
+  const session = getSession()
+  const activeAccount = session ? accounts.find((account) => account.id === session.accountId) : undefined
+  const refreshSession = () => setSessionVersion((version) => version + 1)
+
+  function logout() {
+    clearSession()
+    refreshSession()
+  }
+
   return (
     <>
-      <header className="top">
-        <Link to="/" className="brand" style={{ color: 'inherit', textDecoration: 'none' }}>Suporte Analytics</Link>
-        <button className="btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-          {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
-        </button>
-      </header>
-      <main className="page">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/client/:slug" element={<ClientPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
+      {activeAccount && (
+        <header className="top">
+          <Link to="/" className="brand" style={{ color: 'inherit', textDecoration: 'none' }}>Suporte Analytics</Link>
+          <nav className="top-actions">
+            <Link className="btn ghost" to="/">Painel</Link>
+            {activeAccount.role === 'admin' && <Link className="btn ghost" to="/admin">Administração</Link>}
+            <button className="btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+              {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
+            </button>
+            <button className="btn ghost" onClick={logout}>Sair</button>
+          </nav>
+        </header>
+      )}
+      <Routes>
+        {!hasAdmin && <Route path="/setup" element={<AdminSetup onAuthenticated={refreshSession} />} />}
+        {!hasAdmin && <Route path="*" element={<Navigate to="/setup" replace />} />}
+        {hasAdmin && !activeAccount && <Route path="/login" element={<Login onAuthenticated={refreshSession} />} />}
+        {hasAdmin && !activeAccount && <Route path="*" element={<Navigate to="/login" replace />} />}
+        {activeAccount && (
+          <>
+            <Route path="/" element={<main className="page"><Home /></main>} />
+            <Route path="/client/:slug" element={<main className="page"><ClientPage /></main>} />
+            {activeAccount.role === 'admin' && <Route path="/admin" element={<main className="page"><Admin /></main>} />}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        )}
+      </Routes>
+      <span hidden>{sessionVersion}</span>
     </>
   )
 }
