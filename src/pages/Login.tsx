@@ -22,7 +22,7 @@ export default function Login({ onAuthenticated }: { onAuthenticated: () => void
     }
     setSession(account.id)
     onAuthenticated()
-    navigate(account.role === 'admin' ? '/admin' : '/', { replace: true })
+    navigate('/', { replace: true })
   }
 
   return (

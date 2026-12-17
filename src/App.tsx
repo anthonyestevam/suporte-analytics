@@ -5,6 +5,7 @@ import ClientPage from './pages/ClientPage'
 import Login from './pages/Login'
 import AdminSetup from './pages/AdminSetup'
 import Admin from './pages/Admin'
+import AccountSettings from './pages/AccountSettings'
 import { clearSession, getAccounts, getSession } from './auth'
 
 type Theme = 'dark' | 'light'
@@ -36,6 +37,7 @@ export default function App() {
           <nav className="top-actions">
             <Link className="btn ghost" to="/">Painel</Link>
             {activeAccount.role === 'admin' && <Link className="btn ghost" to="/admin">Administração</Link>}
+            <Link className="btn ghost" to="/minha-conta">Minha conta</Link>
             <button className="btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
               {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
             </button>
@@ -52,6 +54,7 @@ export default function App() {
           <>
             <Route path="/" element={<main className="page"><Home /></main>} />
             <Route path="/client/:slug" element={<main className="page"><ClientPage /></main>} />
+            <Route path="/minha-conta" element={<AccountSettings />} />
             {activeAccount.role === 'admin' && <Route path="/admin" element={<main className="page"><Admin /></main>} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </>

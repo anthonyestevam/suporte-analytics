@@ -28,7 +28,7 @@ export default function AdminSetup({ onAuthenticated }: { onAuthenticated: () =>
     saveAccounts([account])
     setSession(account.id)
     onAuthenticated()
-    navigate('/admin', { replace: true })
+    navigate('/', { replace: true })
   }
 
   return (

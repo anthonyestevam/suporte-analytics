@@ -70,10 +70,16 @@ summary{cursor:pointer;color:var(--mid);margin:4px 0}
 .account-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--hairline)}
 .account-row div{display:flex;flex-direction:column}
 .account-row div span{color:var(--mid)}
+.account-actions{display:flex;align-items:center;gap:8px}
+.edit-account{padding:16px 0;border-top:1px solid var(--hairline)}
+.btn.danger{background:var(--ember);color:white}
+.account-settings{width:min(560px,100%);align-items:stretch;gap:12px}
 @media(max-width:600px){
   .top{align-items:flex-start;gap:12px;padding:12px}
   .top-actions{flex-wrap:wrap;justify-content:flex-end}
   .top-actions .btn{height:32px;font-size:12px;padding:0 10px}
   .form-grid{grid-template-columns:1fr}
   .form-grid .span-two{grid-column:auto}
+  .account-row{align-items:flex-start;flex-direction:column}
+  .account-actions{flex-wrap:wrap}
 }

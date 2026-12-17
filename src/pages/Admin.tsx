@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react'
-import { createId, getAccounts, hashPassword, saveAccounts } from '../auth'
+import { Account, createId, getAccounts, hashPassword, saveAccounts } from '../auth'
 
 export default function Admin() {
   const [tab, setTab] = useState<'create' | 'users'>('create')
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' })
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editForm, setEditForm] = useState({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' })
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [accounts, setAccounts] = useState(getAccounts)
@@ -36,6 +38,51 @@ export default function Admin() {
     setSuccess('Conta de usuário criada com sucesso.')
   }
 
+  function startEditing(account: Account) {
+    setEditingId(account.id)
+    setEditForm({ firstName: account.firstName, lastName: account.lastName, email: account.email, password: '', confirmPassword: '' })
+    setError('')
+    setSuccess('')
+  }
+
+  async function saveEditedUser(event: FormEvent) {
+    event.preventDefault()
+    setError('')
+    setSuccess('')
+    const email = editForm.email.trim().toLowerCase()
+    if (getAccounts().some((account) => account.id !== editingId && account.email.toLowerCase() === email)) {
+      setError('Já existe uma conta com este e-mail.')
+      return
+    }
+    if (editForm.password || editForm.confirmPassword) {
+      if (editForm.password.length < 6) return setError('A nova senha deve ter pelo menos 6 caracteres.')
+      if (editForm.password !== editForm.confirmPassword) return setError('A confirmação da nova senha não corresponde.')
+    }
+    const passwordHash = editForm.password ? await hashPassword(editForm.password) : undefined
+    const updated = getAccounts().map((account) => account.id === editingId
+      ? {
+          ...account,
+          firstName: editForm.firstName.trim(),
+          lastName: editForm.lastName.trim(),
+          email,
+          ...(passwordHash ? { passwordHash } : {}),
+        }
+      : account)
+    saveAccounts(updated)
+    setAccounts(updated)
+    setEditingId(null)
+    setSuccess('Conta atualizada com sucesso.')
+  }
+
+  function removeUser(account: Account) {
+    if (account.role !== 'user') return
+    if (!window.confirm(`Remover o usuário ${account.firstName} ${account.lastName}?`)) return
+    const updated = getAccounts().filter((item) => item.id !== account.id)
+    saveAccounts(updated)
+    setAccounts(updated)
+    setSuccess('Usuário removido com sucesso.')
+  }
+
   return (
     <div className="stack">
       <h1>Administração</h1>
@@ -61,10 +108,38 @@ export default function Admin() {
       {tab === 'users' && (
         <div className="card admin-list">
           <h3>Contas cadastradas</h3>
+          {error && <div className="alert">{error}</div>}
+          {success && <div className="notice">{success}</div>}
           {accounts.map((account) => (
-            <div className="account-row" key={account.id}>
-              <div><b>{account.firstName} {account.lastName}</b><span>{account.email}</span></div>
-              <span className="badge">{account.role === 'admin' ? 'Administrador' : 'Usuário'}</span>
+            <div key={account.id}>
+              {editingId === account.id ? (
+                <form className="edit-account" onSubmit={saveEditedUser}>
+                  <div className="form-grid">
+                    <label>Nome<input className="input" value={editForm.firstName} onChange={(event) => setEditForm({ ...editForm, firstName: event.target.value })} required /></label>
+                    <label>Sobrenome<input className="input" value={editForm.lastName} onChange={(event) => setEditForm({ ...editForm, lastName: event.target.value })} required /></label>
+                    <label className="span-two">E-mail<input className="input" type="email" value={editForm.email} onChange={(event) => setEditForm({ ...editForm, email: event.target.value })} required /></label>
+                    {account.role === 'user' && (
+                      <>
+                        <label>Nova senha (opcional)<input className="input" type="password" value={editForm.password} onChange={(event) => setEditForm({ ...editForm, password: event.target.value })} /></label>
+                        <label>Confirmar senha<input className="input" type="password" value={editForm.confirmPassword} onChange={(event) => setEditForm({ ...editForm, confirmPassword: event.target.value })} /></label>
+                      </>
+                    )}
+                  </div>
+                  <div className="account-actions">
+                    <button className="btn" type="submit">Salvar</button>
+                    <button className="btn ghost" type="button" onClick={() => setEditingId(null)}>Cancelar</button>
+                  </div>
+                </form>
+              ) : (
+                <div className="account-row">
+                  <div><b>{account.firstName} {account.lastName}</b><span>{account.email}</span></div>
+                  <div className="account-actions">
+                    <span className="badge">{account.role === 'admin' ? 'Administrador' : 'Usuário'}</span>
+                    {account.role === 'user' && <button className="btn ghost" onClick={() => startEditing(account)}>Alterar</button>}
+                    {account.role === 'user' && <button className="btn danger" onClick={() => removeUser(account)}>Remover</button>}
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
