@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
 type Guide = { title: string; description?: string; items: string[]; nested?: Record<string, string[]> }
+type DisplayGuide = Guide & { guideCategory: string }
 
 const guides: Record<string, Guide[]> = {
   'Diagnóstico': [
@@ -99,9 +100,9 @@ const guides: Record<string, Guide[]> = {
 export default function Troubleshooting() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Diagnóstico')
-  const filteredGuides = useMemo(() => {
+  const filteredGuides = useMemo<DisplayGuide[]>(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return guides[category] ?? []
+    if (!needle) return (guides[category] ?? []).map((guide) => ({ ...guide, guideCategory: category }))
     return Object.entries(guides).flatMap(([guideCategory, categoryGuides]) =>
       categoryGuides
         .filter((guide) => `${guideCategory} ${guide.title} ${guide.description ?? ''} ${guide.items.join(' ')}`.toLowerCase().includes(needle))
@@ -136,8 +137,8 @@ export default function Troubleshooting() {
 
       <div className="guide-grid">
         {filteredGuides.map((guide) => (
-          <section className="guide-card" key={`${'guideCategory' in guide ? guide.guideCategory : category}-${guide.title}`}>
-            {'guideCategory' in guide && <span className="guide-category">{guide.guideCategory}</span>}
+          <section className="guide-card" key={`${guide.guideCategory}-${guide.title}`}>
+            <span className="guide-category">{guide.guideCategory}</span>
             <h2>{guide.title}</h2>
             {guide.description && <p className="muted">{guide.description}</p>}
             <ol className="procedure-list">
