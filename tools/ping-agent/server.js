@@ -7,6 +7,10 @@ const HOST = '127.0.0.1'
 const PORT = Number(process.env.PING_AGENT_PORT || 17831)
 const TOKEN = process.env.PING_AGENT_TOKEN || 'suporte-analytics-local'
 const PACKETS = 20
+const ALLOWED_ORIGINS = (process.env.PING_AGENT_ALLOWED_ORIGINS || 'https://suporte-analytics.vercel.app')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
 
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
@@ -15,6 +19,7 @@ function sendJson(res, status, body) {
 
 function isLocalOrigin(origin) {
   if (!origin) return false
+  if (ALLOWED_ORIGINS.includes(origin)) return true
   try {
     const url = new URL(origin)
     return (url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]')
