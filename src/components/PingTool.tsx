@@ -83,7 +83,7 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
       {result && (
         <div className="ping-results">
           <div className="ping-status-row">
-            <span className={`ping-status ${unreachable ? 'bad' : 'ok'}`}>{unreachable ? 'Offline / Inacessível' : 'Acessível'}</span>
+            <span className={`ping-status ${unreachable ? 'bad' : 'ok'}`}>{unreachable ? 'Destino inacessível ou OFFLINE' : 'Acessível'}</span>
             {classification && <span className={`ping-status ${classification.className}`}>Latência {classification.label}</span>}
           </div>
           <div className="ping-metrics">
