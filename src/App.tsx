@@ -6,6 +6,7 @@ import Login from './pages/Login'
 import AdminSetup from './pages/AdminSetup'
 import Admin from './pages/Admin'
 import AccountSettings from './pages/AccountSettings'
+import Troubleshooting from './pages/Troubleshooting'
 import { clearSession, getAccounts, getSession } from './auth'
 
 type Theme = 'dark' | 'light'
@@ -36,6 +37,7 @@ export default function App() {
           <Link to="/" className="brand" style={{ color: 'inherit', textDecoration: 'none' }}>Suporte Analytics</Link>
           <nav className="top-actions">
             <NavLink end className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/">Painel</NavLink>
+            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/troubleshooting">Troubleshooting</NavLink>
             {activeAccount.role === 'admin' && <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/admin">Administração</NavLink>}
             <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/minha-conta">Minha conta</NavLink>
             <button className="btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
@@ -54,6 +56,7 @@ export default function App() {
           <>
             <Route path="/" element={<main className="page"><Home /></main>} />
             <Route path="/client/:slug" element={<main className="page"><ClientPage /></main>} />
+            <Route path="/troubleshooting" element={<main className="page"><Troubleshooting /></main>} />
             <Route path="/minha-conta" element={<AccountSettings />} />
             {activeAccount.role === 'admin' && <Route path="/admin" element={<main className="page"><Admin /></main>} />}
             <Route path="*" element={<Navigate to="/" replace />} />
