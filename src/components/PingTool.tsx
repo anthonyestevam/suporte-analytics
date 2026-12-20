@@ -53,13 +53,22 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ ip })
       })
-      const body = await response.json()
-      if (!response.ok) throw new Error(body.error || `Agente respondeu com status ${response.status}`)
+      let body: PingResult & { error?: string }
+      try {
+        body = await response.json()
+      } catch {
+        throw new Error('Resposta inválida do agente local.')
+      }
+      if (!response.ok) throw new Error(body.error || 'O agente não conseguiu executar o teste.')
       setResult(body)
     } catch (caught) {
-      setError(caught instanceof Error
-        ? `Agente local indisponível ou inacessível. ${caught.message}`
-        : 'Agente local indisponível ou inacessível.')
+      if (caught instanceof TypeError || (caught instanceof Error && caught.message === 'Failed to fetch')) {
+        setError('Agente local não iniciado.')
+      } else if (caught instanceof Error) {
+        setError(caught.message)
+      } else {
+        setError('Não foi possível executar o teste.')
+      }
     } finally {
       setLoading(false)
     }
@@ -74,16 +83,16 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
       <div className="ping-heading">
         <div><h3>Teste PING (ICMP)</h3><p className="muted">20 pacotes · execução no computador do analista</p></div>
         <button className="btn" onClick={runPing} disabled={loading || !ip}>
-          {loading ? 'Testando…' : 'Executar TESTE PING'}
+          {loading ? 'Testando…' : 'Testar'}
         </button>
       </div>
       <div className="ping-ip"><span>IP extraído</span><b>{ip || 'não identificado'}</b></div>
-      {error && <div className="ping-alert ping-error" role="alert"><b>Não foi possível executar</b><span>{error}</span></div>}
-      {lossAlert && <div className="ping-alert" role="alert"><b>Alerta de perda de pacotes</b><span>{result.lossPercent}% dos pacotes não foram recebidos.</span></div>}
+      {error && <div className="ping-alert ping-error" role="alert"><b>{error}</b>{error === 'Agente local não iniciado.' && <span>Inicie o agente no computador do analista.</span>}</div>}
+      {lossAlert && !unreachable && <div className="ping-alert" role="alert"><b>Perda de {result.lossPercent}% dos pacotes</b></div>}
       {result && (
         <div className="ping-results">
           <div className="ping-status-row">
-            <span className={`ping-status ${unreachable ? 'bad' : 'ok'}`}>{unreachable ? 'Destino inacessível ou OFFLINE' : 'Acessível'}</span>
+            <span className={`ping-status ${unreachable ? 'bad' : 'ok'}`}>{unreachable ? 'IP indisponível ou OFFLINE' : 'Acessível'}</span>
             {classification && <span className={`ping-status ${classification.className}`}>Latência {classification.label}</span>}
           </div>
           <div className="ping-metrics">
@@ -96,12 +105,12 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
             <div><span>Máxima</span><b>{result.maxMs == null ? '—' : `${result.maxMs} ms`}</b></div>
           </div>
           <div className="ping-explanation">
-            <b>Explicação técnica</b>
+            <b>Análise</b>
             <p>{unreachable
-              ? 'Nenhuma resposta ICMP foi recebida. Isso pode indicar equipamento desligado, rota indisponível, bloqueio de ICMP/firewall ou endereço incorreto; o resultado não determina isoladamente a causa.'
+              ? 'Nenhuma resposta ICMP foi recebida.'
               : lossAlert
-                ? 'Houve perda de respostas ICMP. Isso pode indicar congestionamento, instabilidade de enlace, roteamento ou filtro; a perda não permite classificar a causa sozinha.'
-                : 'Todos os pacotes enviados receberam resposta. A classificação usa a latência média: 0–2 ms GOOD, 3–4 ms MEDIUM e acima de 5 ms BAD.'}</p>
+                ? 'Houve perda de respostas ICMP. Verifique rota, enlace e filtros.'
+                : 'Resposta recebida em todos os pacotes.'}</p>
           </div>
         </div>
       )}
