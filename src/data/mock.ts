@@ -3,7 +3,7 @@ import type { Customer } from '../types'
 // Dados fictícios. Troque por chamadas à sua API (IXC, MK-Auth, RADIUS, OLT...).
 const base = (n: number, accessIp?: string) => ({
   id: String(n),
-  equipmentUrl: `http://${accessIp ?? `10.20.0.${n}`}:8080`,
+  equipmentUrl: accessIp ? `http://${accessIp}:8080` : '',
 })
 const ok = (ip: string) => ({ authenticated: true, ip, since: '2026-12-14T08:12:00' })
 const off = { authenticated: false }

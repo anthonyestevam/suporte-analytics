@@ -57,8 +57,14 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
 
         <Card title="Equipamento do cliente">
           <span className={`badge ${c.onuStatus}`}>{onuLabel[c.onuStatus]}</span>
-          <a className="btn" href={c.equipmentUrl} target="_blank" rel="noreferrer">Acessar equipamento ↗</a>
-          <p className="muted">{c.equipmentUrl}</p>
+          {c.pppoe.authenticated && c.equipmentUrl ? (
+            <>
+              <a className="btn" href={c.equipmentUrl} target="_blank" rel="noreferrer">Acessar equipamento ↗</a>
+              <p className="muted">{c.equipmentUrl}</p>
+            </>
+          ) : (
+            <p className="muted">IP de acesso indisponível: sem sessão PPPoE autenticada.</p>
+          )}
         </Card>
 
         <Card title="Autenticação PPPoE">
