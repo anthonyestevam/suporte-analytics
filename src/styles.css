@@ -53,6 +53,28 @@ h3{margin:0 0 12px;font-size:18px;font-weight:600}
 .detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .detail-status{font-size:13px}
 .detail-alert{display:flex;flex-direction:column}
+.ping-card{width:100%;gap:16px}
+.ping-heading{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ping-heading h3{margin-bottom:2px}
+.ping-heading p{margin:0}
+.ping-ip{width:100%;display:flex;justify-content:space-between;gap:16px;padding:10px 12px;border-radius:14px;background:var(--canvas)}
+.ping-ip span{color:var(--mid)}
+.ping-ip b{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.ping-alert{width:100%;display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid var(--warn);border-radius:14px;color:var(--warn);background:var(--canvas)}
+.ping-error{border-color:var(--ember);color:var(--ember)}
+.ping-results{width:100%;display:flex;flex-direction:column;gap:12px}
+.ping-status-row{display:flex;gap:8px;flex-wrap:wrap}
+.ping-status{display:inline-flex;padding:5px 10px;border-radius:999px;border:1px solid var(--hairline);background:var(--canvas);font-size:12px;font-weight:700}
+.ping-status.ok,.ping-status.good{color:var(--ok)}
+.ping-status.medium{color:var(--warn)}
+.ping-status.bad{color:var(--ember)}
+.ping-metrics{width:100%;display:grid;grid-template-columns:repeat(4,minmax(90px,1fr));gap:8px}
+.ping-metrics div{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--hairline);border-radius:14px}
+.ping-metrics span{color:var(--mid);font-size:12px}
+.ping-metrics b{font-size:18px}
+.ping-explanation{width:100%;padding:12px;border-radius:14px;background:var(--canvas)}
+.ping-explanation p{margin:6px 0 0;color:var(--mid)}
+.ping-note{width:100%;margin:0;color:var(--mid);font-size:12px}
 .troubleshooting{gap:16px}
 .troubleshooting-search{position:relative;width:min(760px,100%)}
 .troubleshooting-search .input{height:44px;padding-right:42px}
@@ -159,4 +181,6 @@ summary{cursor:pointer;color:var(--mid);margin:4px 0}
   .form-grid .span-two{grid-column:auto}
   .account-row{align-items:flex-start;flex-direction:column}
   .account-actions{flex-wrap:wrap}
+  .ping-heading{align-items:flex-start;flex-direction:column}
+  .ping-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
