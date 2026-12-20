@@ -63,7 +63,7 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
       setResult(body)
     } catch (caught) {
       if (caught instanceof TypeError || (caught instanceof Error && caught.message === 'Failed to fetch')) {
-        setError('Agente local não iniciado.')
+        setError('Agente PING não está ativo neste computador.')
       } else if (caught instanceof Error) {
         setError(caught.message)
       } else {
@@ -87,7 +87,14 @@ export default function PingTool({ equipmentUrl }: { equipmentUrl: string }) {
         </button>
       </div>
       <div className="ping-ip"><span>IP extraído</span><b>{ip || 'não identificado'}</b></div>
-      {error && <div className="ping-alert ping-error" role="alert"><b>{error}</b>{error === 'Agente local não iniciado.' && <span>Inicie o agente no computador do analista.</span>}</div>}
+      {error && (
+        <div className="ping-alert ping-error" role="alert">
+          <b>{error}</b>
+          {error === 'Agente PING não está ativo neste computador.' && (
+            <span>Execute o agente PING no computador do analista e tente novamente.</span>
+          )}
+        </div>
+      )}
       {lossAlert && !unreachable && <div className="ping-alert" role="alert"><b>Perda de {result.lossPercent}% dos pacotes</b></div>}
       {result && (
         <div className="ping-results">
