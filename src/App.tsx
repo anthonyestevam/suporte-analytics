@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import ClientPage from './pages/ClientPage'
 import Login from './pages/Login'
@@ -14,10 +14,22 @@ type Theme = 'dark' | 'light'
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) ?? 'dark')
   const [sessionVersion, setSessionVersion] = useState(0)
+  const location = useLocation()
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('theme', theme)
   }, [theme])
+
+  useEffect(() => {
+    let section = 'Painel'
+    if (location.pathname === '/troubleshooting') section = 'Troubleshooting'
+    else if (location.pathname === '/admin') section = 'Administração'
+    else if (location.pathname === '/minha-conta') section = 'Minha conta'
+    else if (location.pathname === '/login') section = 'Login'
+    else if (location.pathname === '/setup') section = 'Configuração'
+    else if (location.pathname === '/' || location.pathname.startsWith('/client/')) section = 'Painel'
+    document.title = `Suporte Analytics - ${section}`
+  }, [location.pathname])
 
   const accounts = getAccounts()
   const hasAdmin = accounts.some((account) => account.role === 'admin')
