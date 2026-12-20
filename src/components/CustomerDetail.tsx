@@ -16,22 +16,19 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
 
   return (
     <div className="stack">
-      <button className="btn ghost" onClick={onBack}>← Voltar à lista</button>
-      <div>
-        <h1>{c.name}</h1>
-        <p className="muted">Login PPPoE: {c.login}</p>
+      <button className="back-link" onClick={onBack}>‹ Voltar à lista</button>
+      <div className="detail-heading">
+        <div><h1>{c.name}</h1><p className="muted">Login PPPoE: {c.login}</p></div>
+        <span className={`badge detail-status ${c.onuStatus}`}>{onuLabel[c.onuStatus]}</span>
       </div>
 
-      <div className="grid">
-        <Card title="Plano e rede">
-          <Row k="Plano" v={c.plan} />
-          <Row k="OLT" v={`${c.olt} · PON ${c.ponPort}`} />
-          <Row k="Pool de IP" v={c.ipPool} />
-        </Card>
+      {noLight && <div className="alert detail-alert" role="alert"><b>Sem sinal da ONU</b><span>Equipamento identificado como LOS. Verifique fibra, conector e energia.</span></div>}
 
-        <Card title="Situação financeira">
-          <span className={`badge ${c.financial}`}>{financialLabel[c.financial]}</span>
-          <p className="muted">{c.financialNote}</p>
+      <div className="grid">
+        <Card title="Situação atual">
+          <Row k="Equipamento" v={onuLabel[c.onuStatus]} />
+          <Row k="Financeiro" v={financialLabel[c.financial]} />
+          <Row k="PPPoE" v={c.pppoe.authenticated ? 'Autenticado' : 'Não autenticado'} />
         </Card>
 
         <Card title="Sinal óptico">
@@ -47,9 +44,20 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
           )}
         </Card>
 
+        <Card title="Plano e rede">
+          <Row k="Plano" v={c.plan} />
+          <Row k="OLT" v={`${c.olt} · PON ${c.ponPort}`} />
+          <Row k="Pool de IP" v={c.ipPool} />
+        </Card>
+
+        <Card title="Situação financeira">
+          <span className={`badge ${c.financial}`}>{financialLabel[c.financial]}</span>
+          <p className="muted">{c.financialNote}</p>
+        </Card>
+
         <Card title="Equipamento do cliente">
           <span className={`badge ${c.onuStatus}`}>{onuLabel[c.onuStatus]}</span>
-          <a className="btn" href={c.equipmentUrl} target="_blank" rel="noreferrer">Acessar equipamento</a>
+          <a className="btn" href={c.equipmentUrl} target="_blank" rel="noreferrer">Acessar equipamento ↗</a>
           <p className="muted">{c.equipmentUrl}</p>
         </Card>
 

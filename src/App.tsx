@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import ClientPage from './pages/ClientPage'
 import Login from './pages/Login'
@@ -35,9 +35,9 @@ export default function App() {
         <header className="top">
           <Link to="/" className="brand" style={{ color: 'inherit', textDecoration: 'none' }}>Suporte Analytics</Link>
           <nav className="top-actions">
-            <Link className="btn ghost" to="/">Painel</Link>
-            {activeAccount.role === 'admin' && <Link className="btn ghost" to="/admin">Administração</Link>}
-            <Link className="btn ghost" to="/minha-conta">Minha conta</Link>
+            <NavLink end className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/">Painel</NavLink>
+            {activeAccount.role === 'admin' && <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/admin">Administração</NavLink>}
+            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/minha-conta">Minha conta</NavLink>
             <button className="btn ghost" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
               {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
             </button>
