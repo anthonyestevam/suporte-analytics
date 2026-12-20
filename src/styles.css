@@ -79,6 +79,10 @@ h3{margin:0 0 12px;font-size:18px;font-weight:600}
 .reference-accordion summary{color:var(--ink);font-weight:500}
 .reference-accordion ul{margin:8px 0 0;padding-left:20px}
 .reference-accordion li{padding:3px 0}
+.speed-test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%}
+.speed-test-list{margin:8px 0 0;padding-left:20px}
+.speed-test-list li{padding:4px 0}
+.info-note{width:100%;padding:14px 16px;border:1px solid var(--warn);border-radius:18px;background:var(--paper);color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--btn);color:var(--btn-ink);font:500 14px 'Geist',inherit;text-decoration:none;cursor:pointer}
@@ -140,6 +144,7 @@ summary{cursor:pointer;color:var(--mid);margin:4px 0}
   .guide-card{padding:16px}
   .reference-layout{grid-template-columns:1fr}
   .reference-card{padding:16px}
+  .speed-test-grid{grid-template-columns:1fr}
   .home{grid-template-columns:1fr}
   .home>.card:first-child{display:none}
   .filters{grid-template-columns:1fr}

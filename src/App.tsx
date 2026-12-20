@@ -7,6 +7,7 @@ import AdminSetup from './pages/AdminSetup'
 import Admin from './pages/Admin'
 import AccountSettings from './pages/AccountSettings'
 import Troubleshooting from './pages/Troubleshooting'
+import SpeedTest from './pages/SpeedTest'
 import { clearSession, getAccounts, getSession } from './auth'
 
 type Theme = 'dark' | 'light'
@@ -23,6 +24,7 @@ export default function App() {
   useEffect(() => {
     let section = 'Painel'
     if (location.pathname === '/troubleshooting') section = 'Troubleshooting'
+    else if (location.pathname === '/teste-de-velocidade') section = 'Teste de velocidade'
     else if (location.pathname === '/admin') section = 'Administração'
     else if (location.pathname === '/minha-conta') section = 'Minha conta'
     else if (location.pathname === '/login') section = 'Login'
@@ -50,6 +52,7 @@ export default function App() {
           <nav className="top-actions">
             <NavLink end className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/">Painel</NavLink>
             <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/troubleshooting">Troubleshooting</NavLink>
+            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/teste-de-velocidade">Teste de velocidade</NavLink>
             {activeAccount.role === 'admin' && <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/admin">Administração</NavLink>}
             <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/minha-conta">Minha conta</NavLink>
             <button
@@ -74,6 +77,7 @@ export default function App() {
             <Route path="/" element={<main className="page"><Home /></main>} />
             <Route path="/client/:slug" element={<main className="page"><ClientPage /></main>} />
             <Route path="/troubleshooting" element={<main className="page"><Troubleshooting /></main>} />
+            <Route path="/teste-de-velocidade" element={<main className="page"><SpeedTest /></main>} />
             <Route path="/minha-conta" element={<AccountSettings />} />
             {activeAccount.role === 'admin' && <Route path="/admin" element={<main className="page"><Admin /></main>} />}
             <Route path="*" element={<Navigate to="/" replace />} />
