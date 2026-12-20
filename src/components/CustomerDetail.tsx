@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Customer } from '../types'
 import { financialLabel, fmtDate, onuLabel, reasonLabel, signalAnalysis } from '../lib/diagnostics'
-import PingTool from './PingTool'
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="card"><h3>{title}</h3>{children}</section>
@@ -24,8 +23,6 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
       </div>
 
       {noLight && <div className="alert detail-alert" role="alert"><b>Sem sinal da ONU</b><span>Equipamento identificado como LOS. Verifique fibra, conector e energia.</span></div>}
-
-      <PingTool equipmentUrl={c.equipmentUrl} />
 
       <div className="grid">
         <Card title="Situação atual">
