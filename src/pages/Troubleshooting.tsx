@@ -43,7 +43,7 @@ const guides: Record<string, Guide[]> = {
         'Verificar se há atualização disponível no equipamento.',
         'Analisar e alterar o canal para um com menor interferência.',
         'Analisar e alterar a largura de banda.',
-        'Aplicar DNS do Google(dns.google): 8.8.8.8 e 8.8.4.4 ou Cloudflare(1dot1dot1dot1.cloudflare-dns.com): 1.1.1.1, 1.0.0.1 no DHCP Server e no Servidor DNS Estático, se disponível.',
+        'Aplicar DNS do Google(dns.google): 8.8.8.8 e 8.8.4.4 ou Cloudflare(1dot1dot1dot1.cloudflare-dns.com): 1.1.1.1 e 1.0.0.1 no DHCP Server e no Servidor DNS Estático, se disponível.',
         'Corrigir o SNTP.',
         'Verificar se há 2 conexões WAN; caso haja, apagar uma.',
         'Verificar se a conexão WAN está com IPv4 e IPv6 habilitados.',
