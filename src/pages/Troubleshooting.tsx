@@ -22,7 +22,8 @@ const diagnosticLayers = [
 ]
 
 const quickReference = [
-  { title: 'DNS do Google', items: ['Primário: 8.8.8.8', 'Secundário: 8.8.4.4'] },
+  { title: 'DNS do Google', items: ['Dominio: dns.google','Primário: 8.8.8.8', 'Secundário: 8.8.4.4'] },
+  { title: 'DNS do Cloudflare', items: ['Dominio: 1dot1dot1dot1.cloudflare-dns.com','Primário: 1.1.1.1', 'Secundário: 1.0.0.1'] },
   { title: 'Canais 2.4 GHz sem sobreposição', items: ['Canais recomendados para análise: 1, 6 e 11'] },
   { title: 'Modos WLAN comuns', items: ['2.4 GHz: b/g/n', '5 GHz: a/n/ac', '5 GHz Wi-Fi 6: a/n/ac/ax'] },
   { title: 'Largura de banda', items: ['20 MHz tende a sofrer menos com sobreposição em ambientes densos.', '40 MHz pode transmitir mais dados, mas aumenta interferência e reduz alcance em cenários desfavoráveis.'] },
@@ -42,7 +43,7 @@ const guides: Record<string, Guide[]> = {
         'Verificar se há atualização disponível no equipamento.',
         'Analisar e alterar o canal para um com menor interferência.',
         'Analisar e alterar a largura de banda.',
-        'Aplicar DNS do Google (8.8.8.8 e 8.8.4.4) no DHCP Server e no Servidor DNS Estático, se disponível.',
+        'Aplicar DNS do Google(dns.google): 8.8.8.8 e 8.8.4.4 ou Cloudflare(1dot1dot1dot1.cloudflare-dns.com): 1.1.1.1, 1.0.0.1 no DHCP Server e no Servidor DNS Estático, se disponível.',
         'Corrigir o SNTP.',
         'Verificar se há 2 conexões WAN; caso haja, apagar uma.',
         'Verificar se a conexão WAN está com IPv4 e IPv6 habilitados.',
