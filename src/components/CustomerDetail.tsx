@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Customer } from '../types'
 import { customers } from '../data/mock'
 import { financialLabel, fmtDate, onuLabel, reasonLabel, signalAnalysis } from '../lib/diagnostics'
+import { formatAlertDetectedAt, getAlertDetectedAt } from '../lib/alertTimestamps'
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="card"><h3>{title}</h3>{children}</section>
@@ -20,13 +21,12 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
   const ponCustomers = customers.filter((customer) =>
     customer.olt === c.olt && customer.ponPort.split('/').slice(0, 2).join('/') === ponParts.slice(0, 2).join('/'),
   )
-  const detectedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   const ponAlerts: { level: 'critical' | 'warning'; title: string; detectedAt: string }[] = []
 
   if (c.onuStatus === 'los') {
-    ponAlerts.push({ level: 'critical', title: `${c.name} está em LOS`, detectedAt })
+    ponAlerts.push({ level: 'critical', title: `${c.name} está em LOS`, detectedAt: getAlertDetectedAt(`customer-los:${c.id}:${c.name}`) })
   } else if (c.onuStatus === 'dgasp') {
-    ponAlerts.push({ level: 'warning', title: `${c.name} está em D-GASP`, detectedAt })
+    ponAlerts.push({ level: 'warning', title: `${c.name} está em D-GASP`, detectedAt: getAlertDetectedAt(`customer-dgasp:${c.id}:${c.name}`) })
   }
 
   for (const status of ['los', 'dgasp'] as const) {
@@ -36,29 +36,29 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
         level: affected.length === ponCustomers.length ? 'critical' : 'warning',
         title: `${affected.length} clientes da ${ponKey} estão em ${status === 'los' ? 'LOS' : 'D-GASP'}`
           + (affected.length >= 2 ? ' — possível problema concentrado na CTO/splitter ou fibra comum' : ''),
-        detectedAt,
+        detectedAt: getAlertDetectedAt(`pon-status:${ponKey}:${status}`),
       })
     }
   }
 
   const losInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los')
   if (ponCustomers.length > 0 && losInPon.length === ponCustomers.length) {
-    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em LOS`, detectedAt })
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em LOS`, detectedAt: getAlertDetectedAt(`pon-los-all:${ponKey}`) })
   }
   const dgaspInPon = ponCustomers.filter((customer) => customer.onuStatus === 'dgasp')
   if (ponCustomers.length > 0 && dgaspInPon.length === ponCustomers.length) {
-    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em D-GASP`, detectedAt })
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em D-GASP`, detectedAt: getAlertDetectedAt(`pon-dgasp-all:${ponKey}`) })
   }
   const unavailableInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los' || customer.onuStatus === 'dgasp')
   if (ponCustomers.length >= 2 && unavailableInPon.length === ponCustomers.length) {
-    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes indisponíveis (LOS/D-GASP)`, detectedAt })
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes indisponíveis (LOS/D-GASP)`, detectedAt: getAlertDetectedAt(`pon-unavailable-all:${ponKey}`) })
   }
 
   const alteredInPon = ponCustomers.filter((customer) =>
     customer.onuStatus !== 'los' && signalAnalysis(customer.rxOnu, customer.rxOlt).altered,
   )
   if (alteredInPon.length >= 2) {
-    ponAlerts.push({ level: 'warning', title: `${alteredInPon.length} clientes da ${ponKey} têm sinal alterado — possível perda no trecho ou splitter`, detectedAt })
+    ponAlerts.push({ level: 'warning', title: `${alteredInPon.length} clientes da ${ponKey} têm sinal alterado — possível perda no trecho ou splitter`, detectedAt: getAlertDetectedAt(`pon-altered:${ponKey}:${alteredInPon.length}`) })
   }
 
   const commentKey = `customer-comments:${c.id}`
@@ -116,7 +116,7 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
               {ponAlerts.map((alert, index) => (
                 <div className={`network-alert ${alert.level}`} key={`${alert.title}-${index}`}>
                   <b>{alert.title}</b>
-                  <small className="alert-datetime">Detectado em {alert.detectedAt}</small>
+                  <small className="alert-datetime">Detectado em {formatAlertDetectedAt(alert.detectedAt)}</small>
                 </div>
               ))}
             </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { customers } from '../data/mock'
 import { signalAnalysis } from '../lib/diagnostics'
+import { formatAlertDetectedAt, getAlertDetectedAt } from '../lib/alertTimestamps'
 import type { Customer } from '../types'
 
 type NetworkAlert = {
@@ -38,7 +39,6 @@ export default function Alerts() {
   })
   const [saved, setSaved] = useState(false)
 
-  const detectedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   const networkAlerts: NetworkAlert[] = []
   const losCustomers = customers.filter((customer) => customer.onuStatus === 'los')
   const dgaspCustomers = customers.filter((customer) => customer.onuStatus === 'dgasp')
@@ -48,7 +48,7 @@ export default function Alerts() {
       level: 'critical',
       title: `${customer.name} está em LOS`,
       detail: `${ponKey(customer)} · Verifique fibra, conector, energia da ONU e sinal óptico.`,
-      detectedAt,
+      detectedAt: getAlertDetectedAt(`customer-los:${customer.id}:${customer.name}`),
     })
   }
   for (const customer of dgaspCustomers) {
@@ -56,7 +56,7 @@ export default function Alerts() {
       level: 'warning',
       title: `${customer.name} está em D-GASP`,
       detail: `${ponKey(customer)} · Possível falta de energia na ONU ou desligamento do equipamento.`,
-      detectedAt,
+      detectedAt: getAlertDetectedAt(`customer-dgasp:${customer.id}:${customer.name}`),
     })
   }
 
@@ -75,21 +75,21 @@ export default function Alerts() {
         level: 'critical',
         title: `${pon} está com todos os clientes em LOS`,
         detail: 'Possível indisponibilidade da PON, rompimento de fibra, conector ou problema em equipamento da concentração.',
-        detectedAt,
+        detectedAt: getAlertDetectedAt(`pon-los-all:${pon}`),
       })
     } else if (dgaspInPon.length > 0 && dgaspInPon.length === ponCustomers.length) {
       networkAlerts.push({
         level: 'critical',
         title: `${pon} está com todos os clientes em D-GASP`,
         detail: 'Indica possível queda de energia geral ou interrupção no mesmo trecho. Verifique alimentação e rede de alimentação/energia da região.',
-        detectedAt,
+        detectedAt: getAlertDetectedAt(`pon-dgasp-all:${pon}`),
       })
     } else if (ponCustomers.length >= 2 && unavailableInPon.length === ponCustomers.length) {
       networkAlerts.push({
         level: 'critical',
         title: `${pon} está com todos os clientes indisponíveis (LOS/D-GASP)`,
         detail: 'A concentração de estados em uma PON pode indicar interrupção de fibra, alimentação ou falha de equipamento no trecho comum.',
-        detectedAt,
+        detectedAt: getAlertDetectedAt(`pon-unavailable-all:${pon}`),
       })
     } else {
       for (const status of ['los', 'dgasp'] as const) {
@@ -100,7 +100,7 @@ export default function Alerts() {
             title: `${affected.length} clientes da ${pon} estão em ${statusLabel(status)}`,
             detail: affected.map((customer) => customer.name).join(', ') +
               '. Situação concentrada pode indicar problema em CTO/splitter, fibra comum ou alimentação do trecho.',
-            detectedAt,
+            detectedAt: getAlertDetectedAt(`pon-status:${pon}:${status}`),
           })
         }
       }
@@ -114,7 +114,7 @@ export default function Alerts() {
         level: 'warning',
         title: `Sinal alterado em ${altered.length} clientes da ${pon}`,
         detail: 'Oscilações ou níveis ópticos fora do padrão em vários clientes podem indicar perda no trecho, CTO ou splitter.',
-        detectedAt,
+        detectedAt: getAlertDetectedAt(`pon-altered:${pon}:${altered.length}`),
       })
     }
   }
@@ -144,7 +144,7 @@ export default function Alerts() {
             <div className={`network-alert ${alert.level}`} key={`${alert.title}-${index}`}>
               <b>{alert.title}</b>
               <span>{alert.detail}</span>
-              <small className="alert-datetime">Detectado em {alert.detectedAt}</small>
+              <small className="alert-datetime">Detectado em {formatAlertDetectedAt(alert.detectedAt)}</small>
             </div>
           ))}
         </section>
