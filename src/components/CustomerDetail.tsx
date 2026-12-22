@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import type { Customer } from '../types'
 import { financialLabel, fmtDate, onuLabel, reasonLabel, signalAnalysis } from '../lib/diagnostics'
 
@@ -13,6 +14,39 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
   const sig = signalAnalysis(c.rxOnu, c.rxOlt)
   const noLight = c.onuStatus === 'los'
   const reasons = c.disconnects.reduce<Record<string, number>>((a, d) => ({ ...a, [d.reason]: (a[d.reason] ?? 0) + 1 }), {})
+  const commentKey = `customer-comments:${c.id}`
+  const [comments, setComments] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem(commentKey) ?? '[]') } catch { return [] }
+  })
+  const [comment, setComment] = useState('')
+
+  useEffect(() => { localStorage.setItem(commentKey, JSON.stringify(comments)) }, [commentKey, comments])
+
+  const addComment = () => {
+    const text = comment.trim()
+    if (!text) return
+    setComments((items) => [...items, text])
+    setComment('')
+  }
+
+  const readings = c.signalHistory.length ? c.signalHistory : [{ at: 'Agora', rxOnu: c.rxOnu }]
+  const values = readings.map((reading) => reading.rxOnu)
+  const min = Math.min(...values) - 1
+  const max = Math.max(...values) + 1
+  const range = max - min || 1
+  const points = values.map((value, index) => {
+    const x = readings.length === 1 ? 150 : 10 + (index * 280) / (readings.length - 1)
+    const y = 105 - ((value - min) / range) * 85
+    return `${x},${y}`
+  }).join(' ')
+  const variation = values.length > 1 ? Math.max(...values) - Math.min(...values) : 0
+  const signalSummary = noLight
+    ? 'Sem leitura de sinal: o equipamento está em LOS.'
+    : variation >= 3
+      ? `O sinal está oscilando muito (${variation.toFixed(1)} dB entre leituras).`
+      : variation >= 1.5
+        ? `O sinal apresenta oscilações moderadas (${variation.toFixed(1)} dB).`
+        : `O sinal está estável (variação de ${variation.toFixed(1)} dB).`
 
   return (
     <div className="stack">
@@ -34,7 +68,7 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
         <Card title="Sinal óptico">
           {noLight ? <p className="muted">Sem leitura: ONU sem sinal (LOS).</p> : (
             <>
-              <Row k="Rx ONU" v={`${c.rxOnu} dBm`} />
+              <Row k="Sinal do cliente (Rx ONU)" v={`${c.rxOnu} dBm`} />
               <Row k="Rx OLT" v={`${c.rxOlt} dBm`} />
               <Row k="Diferença" v={`${sig.diff.toFixed(1)} dB`} />
               {sig.altered
@@ -44,8 +78,27 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
           )}
         </Card>
 
+        <Card title="Histórico do sinal do equipamento">
+          {noLight ? <p className="muted">Gráfico indisponível enquanto o equipamento estiver sem sinal.</p> : (
+            <>
+              <div className="signal-chart">
+                <svg viewBox="0 0 300 120" role="img" aria-label="Gráfico do sinal do equipamento">
+                  <polyline points={points} fill="none" stroke="var(--ok)" strokeWidth="3" />
+                  {values.map((value, index) => {
+                    const [x, y] = points.split(' ')[index].split(',')
+                    return <circle key={index} cx={x} cy={y} r="4" fill="var(--paper)" stroke="var(--ok)" strokeWidth="2" />
+                  })}
+                </svg>
+                <div className="signal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
+              </div>
+              <div className="info-note">{signalSummary}</div>
+            </>
+          )}
+        </Card>
+
         <Card title="Plano e rede">
           <Row k="Plano" v={c.plan} />
+          <Row k="Bairro" v={c.neighborhood} />
           <Row k="OLT" v={`${c.olt} · PON ${c.ponPort}`} />
           <Row k="Pool de IP" v={c.ipPool} />
         </Card>
@@ -90,6 +143,16 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
               </details>
             </>
           )}
+        </Card>
+
+        <Card title="Comentários do cliente">
+          <div className="customer-comments">
+            {comments.length === 0 ? <p className="muted">Nenhum comentário registrado.</p> : comments.map((text, index) => (
+              <div className="customer-comment" key={`${index}-${text}`}>{text}</div>
+            ))}
+          </div>
+          <textarea className="input comment-input" value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Adicionar comentário..." />
+          <button className="btn" type="button" onClick={addComment} disabled={!comment.trim()}>Salvar comentário</button>
         </Card>
       </div>
     </div>

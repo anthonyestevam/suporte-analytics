@@ -8,6 +8,7 @@ import Admin from './pages/Admin'
 import AccountSettings from './pages/AccountSettings'
 import Troubleshooting from './pages/Troubleshooting'
 import SpeedTest from './pages/SpeedTest'
+import Alerts from './pages/Alerts'
 import { clearSession, getAccounts, getSession } from './auth'
 
 type Theme = 'dark' | 'light'
@@ -15,6 +16,7 @@ type Theme = 'dark' | 'light'
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) ?? 'dark')
   const [sessionVersion, setSessionVersion] = useState(0)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const location = useLocation()
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -25,6 +27,7 @@ export default function App() {
     let section = 'Painel'
     if (location.pathname === '/troubleshooting') section = 'Troubleshooting'
     else if (location.pathname === '/teste-de-velocidade') section = 'Teste de velocidade'
+    else if (location.pathname === '/alertas') section = 'Alertas'
     else if (location.pathname === '/admin') section = 'Administração'
     else if (location.pathname === '/minha-conta') section = 'Minha conta'
     else if (location.pathname === '/login') section = 'Login'
@@ -47,27 +50,27 @@ export default function App() {
   return (
     <>
       {activeAccount && (
-        <header className="top">
-          <Link to="/" className="brand" style={{ color: 'inherit', textDecoration: 'none' }}>Suporte Analytics</Link>
-          <nav className="top-actions">
-            <NavLink end className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/">Painel</NavLink>
-            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/troubleshooting">Troubleshooting</NavLink>
-            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/teste-de-velocidade">Teste de velocidade</NavLink>
-            {activeAccount.role === 'admin' && <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/admin">Administração</NavLink>}
-            <NavLink className={({ isActive }) => `btn ghost nav-link ${isActive ? 'active' : ''}`} to="/minha-conta">Minha conta</NavLink>
-            <button
-              className="btn ghost theme-button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              title={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-              aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-            >
-              <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-            </button>
-            <button className="btn ghost" onClick={logout}>Sair</button>
+        <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+          <div className="sidebar-head">
+            <Link to="/" className="brand" title="Suporte Analytics">{sidebarCollapsed ? 'SA' : 'Suporte Analytics'}</Link>
+            <button className="sidebar-toggle" type="button" onClick={() => setSidebarCollapsed((collapsed) => !collapsed)} aria-label={sidebarCollapsed ? 'Expandir menu' : 'Recolher menu'}>{sidebarCollapsed ? '›' : '‹'}</button>
+          </div>
+          <nav className="sidebar-nav" aria-label="Menu principal">
+            <NavLink end to="/" title="Painel"><span className="nav-icon">▦</span><span className="nav-label">Painel</span></NavLink>
+            <NavLink to="/alertas" title="Alertas"><span className="nav-icon">⚠</span><span className="nav-label">Alertas</span></NavLink>
+            <NavLink to="/troubleshooting" title="Troubleshooting"><span className="nav-icon">⚙</span><span className="nav-label">Troubleshooting</span></NavLink>
+            <NavLink to="/teste-de-velocidade" title="Teste de velocidade"><span className="nav-icon">↯</span><span className="nav-label">Teste de velocidade</span></NavLink>
+            {activeAccount.role === 'admin' && <NavLink to="/admin" title="Administração"><span className="nav-icon">◆</span><span className="nav-label">Administração</span></NavLink>}
+            <NavLink to="/minha-conta" title="Minha conta"><span className="nav-icon">●</span><span className="nav-label">Minha conta</span></NavLink>
           </nav>
-        </header>
+          <div className="sidebar-footer">
+            <button className="sidebar-action" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}><span className="nav-icon">{theme === 'dark' ? '☀' : '☾'}</span><span className="nav-label">{theme === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button>
+            <button className="sidebar-action" onClick={logout} title="Sair"><span className="nav-icon">↪</span><span className="nav-label">Sair</span></button>
+          </div>
+        </aside>
       )}
-      <Routes>
+      <div className={activeAccount ? 'app-content' : ''}>
+        <Routes>
         {!hasAdmin && <Route path="/setup" element={<AdminSetup onAuthenticated={refreshSession} />} />}
         {!hasAdmin && <Route path="*" element={<Navigate to="/setup" replace />} />}
         {hasAdmin && !activeAccount && <Route path="/login" element={<Login onAuthenticated={refreshSession} />} />}
@@ -78,12 +81,14 @@ export default function App() {
             <Route path="/client/:slug" element={<main className="page"><ClientPage /></main>} />
             <Route path="/troubleshooting" element={<main className="page"><Troubleshooting /></main>} />
             <Route path="/teste-de-velocidade" element={<main className="page"><SpeedTest /></main>} />
+            <Route path="/alertas" element={<main className="page"><Alerts /></main>} />
             <Route path="/minha-conta" element={<AccountSettings />} />
             {activeAccount.role === 'admin' && <Route path="/admin" element={<main className="page"><Admin /></main>} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         )}
-      </Routes>
+        </Routes>
+      </div>
       <span hidden>{sessionVersion}</span>
     </>
   )

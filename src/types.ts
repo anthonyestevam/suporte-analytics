@@ -4,10 +4,13 @@ export type DisconnectReason = 'User-Request' | 'Lost-Carrier' | 'Admin-Reset'
 
 export interface Disconnect { at: string; reason: DisconnectReason }
 
+export interface SignalReading { at: string; rxOnu: number }
+
 export interface Customer {
   id: string
   name: string
   login: string
+  neighborhood: string
   plan: string
   olt: string
   ponPort: string
@@ -17,6 +20,7 @@ export interface Customer {
   onuStatus: OnuStatus
   rxOnu: number // dBm
   rxOlt: number // dBm
+  signalHistory: SignalReading[]
   equipmentUrl: string
   pppoe: { authenticated: boolean; ip?: string; since?: string }
   disconnects: Disconnect[]

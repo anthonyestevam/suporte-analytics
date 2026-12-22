@@ -48,15 +48,16 @@ export default function Home() {
           <div className="results-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}{query ? ` para "${query}"` : ''}</div>
           <div className="scroll">
             <table>
-              <thead><tr><th>Cliente</th><th>Plano</th><th>Equipamento</th><th>Financeiro</th><th>Sinal</th><th><span className="sr-only">Abrir</span></th></tr></thead>
+              <thead><tr><th>Cliente</th><th>Bairro</th><th>Plano</th><th>Equipamento</th><th>Financeiro</th><th>Sinal (dBm)</th><th><span className="sr-only">Abrir</span></th></tr></thead>
               <tbody>
                 {filtered.map((c) => (
                   <tr key={c.id} tabIndex={0} onClick={() => open(c.name)} onKeyDown={(e) => e.key === 'Enter' && open(c.name)}>
                     <td><button className="customer-link" onClick={(e) => { e.stopPropagation(); open(c.name) }}>{c.name}</button><div className="muted">{c.login}</div></td>
+                    <td>{c.neighborhood}</td>
                     <td>{c.plan}</td>
                     <td><span className={`badge ${c.onuStatus}`}>{onuLabel[c.onuStatus]}</span></td>
                     <td><span className={`badge ${c.financial}`}>{financialLabel[c.financial]}</span></td>
-                    <td>{c.onuStatus !== 'los' && signalAnalysis(c.rxOnu, c.rxOlt).altered ? <span className="badge blocked">Alterado</span> : <span className="muted">—</span>}</td>
+                    <td>{c.onuStatus === 'los' ? <span className="muted">Sem sinal</span> : <span className={signalAnalysis(c.rxOnu, c.rxOlt).altered ? 'badge blocked' : 'badge ok'}>{c.rxOnu} dBm</span>}</td>
                     <td><button className="row-action" onClick={(e) => { e.stopPropagation(); open(c.name) }} aria-label={`Abrir ${c.name}`}>›</button></td>
                   </tr>
                 ))}

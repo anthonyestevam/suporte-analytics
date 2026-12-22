@@ -1,8 +1,17 @@
 import type { Customer } from '../types'
 
 // Dados fictícios. Troque por chamadas à sua API (IXC, MK-Auth, RADIUS, OLT...).
+const neighborhoods = ['Centro', 'Ribamar', 'Maioba', 'São José', 'Fabril', 'Olho d’Água', 'Anjo da Guarda', 'Turu']
 const base = (n: number, accessIp?: string) => ({
   id: String(n),
+  neighborhood: neighborhoods[n - 1],
+  signalHistory: [
+    { at: '08:00', rxOnu: -21.2 - (n % 3) * 0.8 },
+    { at: '10:00', rxOnu: -22.0 - (n % 2) * 1.2 },
+    { at: '12:00', rxOnu: -20.8 + (n % 4) * 0.5 },
+    { at: '14:00', rxOnu: -21.6 - (n % 3) * 0.7 },
+    { at: '16:00', rxOnu: -22.4 + (n % 2) * 1.1 },
+  ],
   equipmentUrl: accessIp ? `http://${accessIp}:8080` : '',
 })
 const ok = (ip: string) => ({ authenticated: true, ip, since: '2026-12-14T08:12:00' })
