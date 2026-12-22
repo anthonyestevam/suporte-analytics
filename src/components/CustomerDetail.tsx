@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import type { Customer } from '../types'
+import { customers } from '../data/mock'
 import { financialLabel, fmtDate, onuLabel, reasonLabel, signalAnalysis } from '../lib/diagnostics'
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
@@ -14,6 +15,50 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
   const sig = signalAnalysis(c.rxOnu, c.rxOlt)
   const noLight = c.onuStatus === 'los'
   const reasons = c.disconnects.reduce<Record<string, number>>((a, d) => ({ ...a, [d.reason]: (a[d.reason] ?? 0) + 1 }), {})
+  const ponParts = c.ponPort.split('/')
+  const ponKey = `${c.olt} · PON ${ponParts.slice(0, 2).join('/') || c.ponPort}`
+  const ponCustomers = customers.filter((customer) =>
+    customer.olt === c.olt && customer.ponPort.split('/').slice(0, 2).join('/') === ponParts.slice(0, 2).join('/'),
+  )
+  const ponAlerts: { level: 'critical' | 'warning'; title: string }[] = []
+
+  if (c.onuStatus === 'los') {
+    ponAlerts.push({ level: 'critical', title: `${c.name} está em LOS` })
+  } else if (c.onuStatus === 'dgasp') {
+    ponAlerts.push({ level: 'warning', title: `${c.name} está em D-GASP` })
+  }
+
+  for (const status of ['los', 'dgasp'] as const) {
+    const affected = ponCustomers.filter((customer) => customer.onuStatus === status)
+    if (affected.length >= 2) {
+      ponAlerts.push({
+        level: affected.length === ponCustomers.length ? 'critical' : 'warning',
+        title: `${affected.length} clientes da ${ponKey} estão em ${status === 'los' ? 'LOS' : 'D-GASP'}`
+          + (affected.length >= 2 ? ' — possível problema concentrado na CTO/splitter ou fibra comum' : ''),
+      })
+    }
+  }
+
+  const losInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los')
+  if (ponCustomers.length > 0 && losInPon.length === ponCustomers.length) {
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em LOS` })
+  }
+  const dgaspInPon = ponCustomers.filter((customer) => customer.onuStatus === 'dgasp')
+  if (ponCustomers.length > 0 && dgaspInPon.length === ponCustomers.length) {
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes em D-GASP` })
+  }
+  const unavailableInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los' || customer.onuStatus === 'dgasp')
+  if (ponCustomers.length >= 2 && unavailableInPon.length === ponCustomers.length) {
+    ponAlerts.push({ level: 'critical', title: `${ponKey} está com todos os clientes indisponíveis (LOS/D-GASP)` })
+  }
+
+  const alteredInPon = ponCustomers.filter((customer) =>
+    customer.onuStatus !== 'los' && signalAnalysis(customer.rxOnu, customer.rxOlt).altered,
+  )
+  if (alteredInPon.length >= 2) {
+    ponAlerts.push({ level: 'warning', title: `${alteredInPon.length} clientes da ${ponKey} têm sinal alterado — possível perda no trecho ou splitter` })
+  }
+
   const commentKey = `customer-comments:${c.id}`
   const [comments, setComments] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem(commentKey) ?? '[]') } catch { return [] }
@@ -63,6 +108,16 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
       {noLight && <div className="alert detail-alert" role="alert"><b>Sem sinal da ONU</b><span>Equipamento identificado como LOS. Verifique fibra, conector e energia.</span></div>}
 
       <div className="grid">
+        {ponAlerts.length > 0 && (
+          <Card title="Alertas deste cliente e da PON">
+            <div className="customer-network-alerts">
+              {ponAlerts.map((alert, index) => (
+                <div className={`network-alert ${alert.level}`} key={`${alert.title}-${index}`}><b>{alert.title}</b></div>
+              ))}
+            </div>
+          </Card>
+        )}
+
         <Card title="Situação atual">
           <Row k="Equipamento" v={onuLabel[c.onuStatus]} />
           <Row k="Financeiro" v={financialLabel[c.financial]} />
