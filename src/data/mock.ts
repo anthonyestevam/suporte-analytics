@@ -6,11 +6,11 @@ const base = (n: number, accessIp?: string) => ({
   id: String(n),
   neighborhood: neighborhoods[n - 1],
   signalHistory: [
-    { at: '08:00', rxOnu: -21.2 - (n % 3) * 0.8 },
-    { at: '10:00', rxOnu: -22.0 - (n % 2) * 1.2 },
-    { at: '12:00', rxOnu: -20.8 + (n % 4) * 0.5 },
-    { at: '14:00', rxOnu: -21.6 - (n % 3) * 0.7 },
-    { at: '16:00', rxOnu: -22.4 + (n % 2) * 1.1 },
+    { at: '08:00', rxOnu: -21.2 - (n % 3) * 0.8, rxOlt: -22.8 - (n % 3) * 1.1 },
+    { at: '10:00', rxOnu: -22.0 - (n % 2) * 1.2, rxOlt: -23.5 - (n % 2) * 1.4 },
+    { at: '12:00', rxOnu: -20.8 + (n % 4) * 0.5, rxOlt: -22.2 + (n % 4) * 0.7 },
+    { at: '14:00', rxOnu: -21.6 - (n % 3) * 0.7, rxOlt: -23.1 - (n % 3) * 0.9 },
+    { at: '16:00', rxOnu: -22.4 + (n % 2) * 1.1, rxOlt: -24.0 + (n % 2) * 1.3 },
   ],
   equipmentUrl: accessIp ? `http://${accessIp}:8080` : '',
 })

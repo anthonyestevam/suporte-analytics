@@ -29,17 +29,21 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
     setComment('')
   }
 
-  const readings = c.signalHistory.length ? c.signalHistory : [{ at: 'Agora', rxOnu: c.rxOnu }]
-  const values = readings.map((reading) => reading.rxOnu)
-  const min = Math.min(...values) - 1
-  const max = Math.max(...values) + 1
+  const readings = c.signalHistory.length ? c.signalHistory : [{ at: 'Agora', rxOnu: c.rxOnu, rxOlt: c.rxOlt }]
+  const onuValues = readings.map((reading) => reading.rxOnu)
+  const oltValues = readings.map((reading) => reading.rxOlt)
+  const allValues = [...onuValues, ...oltValues]
+  const min = Math.min(...allValues) - 1
+  const max = Math.max(...allValues) + 1
   const range = max - min || 1
-  const points = values.map((value, index) => {
+  const makePoints = (values: number[]) => values.map((value, index) => {
     const x = readings.length === 1 ? 150 : 10 + (index * 280) / (readings.length - 1)
     const y = 105 - ((value - min) / range) * 85
     return `${x},${y}`
   }).join(' ')
-  const variation = values.length > 1 ? Math.max(...values) - Math.min(...values) : 0
+  const onuPoints = makePoints(onuValues)
+  const oltPoints = makePoints(oltValues)
+  const variation = onuValues.length > 1 ? Math.max(...onuValues) - Math.min(...onuValues) : 0
   const signalSummary = noLight
     ? 'Sem leitura de sinal: o equipamento está em LOS.'
     : variation >= 3
@@ -83,12 +87,10 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
             <>
               <div className="signal-chart">
                 <svg viewBox="0 0 300 120" role="img" aria-label="Gráfico do sinal do equipamento">
-                  <polyline points={points} fill="none" stroke="var(--ok)" strokeWidth="3" />
-                  {values.map((value, index) => {
-                    const [x, y] = points.split(' ')[index].split(',')
-                    return <circle key={index} cx={x} cy={y} r="4" fill="var(--paper)" stroke="var(--ok)" strokeWidth="2" />
-                  })}
+                  <polyline points={onuPoints} fill="none" stroke="var(--ok)" strokeWidth="1.5" />
+                  <polyline points={oltPoints} fill="none" stroke="var(--warn)" strokeWidth="1.5" />
                 </svg>
+                <div className="signal-legend"><span><i className="onu" />Rx ONU</span><span><i className="olt" />Rx OLT</span></div>
                 <div className="signal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
               </div>
               <div className="info-note">{signalSummary}</div>

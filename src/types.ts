@@ -4,7 +4,7 @@ export type DisconnectReason = 'User-Request' | 'Lost-Carrier' | 'Admin-Reset'
 
 export interface Disconnect { at: string; reason: DisconnectReason }
 
-export interface SignalReading { at: string; rxOnu: number }
+export interface SignalReading { at: string; rxOnu: number; rxOlt: number }
 
 export interface Customer {
   id: string
