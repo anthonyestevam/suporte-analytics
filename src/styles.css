@@ -177,6 +177,7 @@ summary{cursor:pointer;color:var(--mid);margin:4px 0}
 .network-alert.critical{border-left-color:var(--ember);color:var(--ember)}
 .network-alert.warning{border-left-color:var(--warn);color:var(--warn)}
 .network-alert.info{border-left-color:var(--ok);color:var(--ok)}
+.alert-datetime{color:var(--mid);font-size:11px;margin-top:2px}
 .customer-network-alerts{width:100%;display:flex;flex-direction:column;gap:8px}
 @media(max-width:900px){
   .alerts-grid{grid-template-columns:1fr}

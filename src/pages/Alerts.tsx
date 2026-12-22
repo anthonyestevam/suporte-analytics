@@ -7,6 +7,7 @@ type NetworkAlert = {
   level: 'critical' | 'warning' | 'info'
   title: string
   detail: string
+  detectedAt: string
 }
 
 const ponKey = (customer: Customer) => {
@@ -17,9 +18,27 @@ const ponKey = (customer: Customer) => {
 const statusLabel = (status: 'los' | 'dgasp') => status === 'los' ? 'LOS' : 'D-GASP'
 
 export default function Alerts() {
-  const [external, setExternal] = useState(() => localStorage.getItem('external-situation') ?? '')
+  const [external, setExternal] = useState(() => {
+    const stored = localStorage.getItem('external-situation') ?? ''
+    try {
+      const parsed = JSON.parse(stored)
+      return typeof parsed === 'object' && parsed ? parsed.text ?? '' : typeof parsed === 'string' ? parsed : stored
+    } catch {
+      return stored
+    }
+  })
+  const [externalSavedAt, setExternalSavedAt] = useState(() => {
+    const stored = localStorage.getItem('external-situation') ?? ''
+    try {
+      const parsed = JSON.parse(stored)
+      return typeof parsed === 'object' && parsed?.at ? parsed.at : ''
+    } catch {
+      return ''
+    }
+  })
   const [saved, setSaved] = useState(false)
 
+  const detectedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
   const networkAlerts: NetworkAlert[] = []
   const losCustomers = customers.filter((customer) => customer.onuStatus === 'los')
   const dgaspCustomers = customers.filter((customer) => customer.onuStatus === 'dgasp')
@@ -29,6 +48,7 @@ export default function Alerts() {
       level: 'critical',
       title: `${customer.name} está em LOS`,
       detail: `${ponKey(customer)} · Verifique fibra, conector, energia da ONU e sinal óptico.`,
+      detectedAt,
     })
   }
   for (const customer of dgaspCustomers) {
@@ -36,6 +56,7 @@ export default function Alerts() {
       level: 'warning',
       title: `${customer.name} está em D-GASP`,
       detail: `${ponKey(customer)} · Possível falta de energia na ONU ou desligamento do equipamento.`,
+      detectedAt,
     })
   }
 
@@ -54,18 +75,21 @@ export default function Alerts() {
         level: 'critical',
         title: `${pon} está com todos os clientes em LOS`,
         detail: 'Possível indisponibilidade da PON, rompimento de fibra, conector ou problema em equipamento da concentração.',
+        detectedAt,
       })
     } else if (dgaspInPon.length > 0 && dgaspInPon.length === ponCustomers.length) {
       networkAlerts.push({
         level: 'critical',
         title: `${pon} está com todos os clientes em D-GASP`,
         detail: 'Indica possível queda de energia geral ou interrupção no mesmo trecho. Verifique alimentação e rede de alimentação/energia da região.',
+        detectedAt,
       })
     } else if (ponCustomers.length >= 2 && unavailableInPon.length === ponCustomers.length) {
       networkAlerts.push({
         level: 'critical',
         title: `${pon} está com todos os clientes indisponíveis (LOS/D-GASP)`,
         detail: 'A concentração de estados em uma PON pode indicar interrupção de fibra, alimentação ou falha de equipamento no trecho comum.',
+        detectedAt,
       })
     } else {
       for (const status of ['los', 'dgasp'] as const) {
@@ -76,6 +100,7 @@ export default function Alerts() {
             title: `${affected.length} clientes da ${pon} estão em ${statusLabel(status)}`,
             detail: affected.map((customer) => customer.name).join(', ') +
               '. Situação concentrada pode indicar problema em CTO/splitter, fibra comum ou alimentação do trecho.',
+            detectedAt,
           })
         }
       }
@@ -89,6 +114,7 @@ export default function Alerts() {
         level: 'warning',
         title: `Sinal alterado em ${altered.length} clientes da ${pon}`,
         detail: 'Oscilações ou níveis ópticos fora do padrão em vários clientes podem indicar perda no trecho, CTO ou splitter.',
+        detectedAt,
       })
     }
   }
@@ -98,7 +124,9 @@ export default function Alerts() {
   )
 
   const saveExternal = () => {
-    localStorage.setItem('external-situation', external)
+    const at = new Date().toISOString()
+    localStorage.setItem('external-situation', JSON.stringify({ text: external, at }))
+    setExternalSavedAt(at)
     setSaved(true)
   }
 
@@ -116,6 +144,7 @@ export default function Alerts() {
             <div className={`network-alert ${alert.level}`} key={`${alert.title}-${index}`}>
               <b>{alert.title}</b>
               <span>{alert.detail}</span>
+              <small className="alert-datetime">Detectado em {alert.detectedAt}</small>
             </div>
           ))}
         </section>
@@ -126,7 +155,7 @@ export default function Alerts() {
             <textarea className="input comment-input" value={external} onChange={(e) => { setExternal(e.target.value); setSaved(false) }} />
           </label>
           <button className="btn" type="button" onClick={saveExternal} disabled={!external.trim()}>Salvar situação</button>
-          {saved && <span className="badge ok">Situação externa salva</span>}
+          {(saved || externalSavedAt) && <span className="badge ok">Situação externa salva em {externalSavedAt ? new Date(externalSavedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''}</span>}
         </section>
       </div>
     </div>
