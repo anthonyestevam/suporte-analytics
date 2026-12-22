@@ -1,8 +1,101 @@
 import { useState } from 'react'
+import { customers } from '../data/mock'
+import { signalAnalysis } from '../lib/diagnostics'
+import type { Customer } from '../types'
+
+type NetworkAlert = {
+  level: 'critical' | 'warning' | 'info'
+  title: string
+  detail: string
+}
+
+const ponKey = (customer: Customer) => {
+  const parts = customer.ponPort.split('/')
+  return `${customer.olt} · PON ${parts.slice(0, 2).join('/') || customer.ponPort}`
+}
+
+const statusLabel = (status: 'los' | 'dgasp') => status === 'los' ? 'LOS' : 'D-GASP'
 
 export default function Alerts() {
   const [external, setExternal] = useState(() => localStorage.getItem('external-situation') ?? '')
   const [saved, setSaved] = useState(false)
+
+  const networkAlerts: NetworkAlert[] = []
+  const losCustomers = customers.filter((customer) => customer.onuStatus === 'los')
+  const dgaspCustomers = customers.filter((customer) => customer.onuStatus === 'dgasp')
+
+  for (const customer of losCustomers) {
+    networkAlerts.push({
+      level: 'critical',
+      title: `${customer.name} está em LOS`,
+      detail: `${ponKey(customer)} · Verifique fibra, conector, energia da ONU e sinal óptico.`,
+    })
+  }
+  for (const customer of dgaspCustomers) {
+    networkAlerts.push({
+      level: 'warning',
+      title: `${customer.name} está em D-GASP`,
+      detail: `${ponKey(customer)} · Possível falta de energia na ONU ou desligamento do equipamento.`,
+    })
+  }
+
+  const ponGroups = customers.reduce<Record<string, Customer[]>>((groups, customer) => {
+    const key = ponKey(customer)
+    groups[key] = [...(groups[key] ?? []), customer]
+    return groups
+  }, {})
+
+  for (const [pon, ponCustomers] of Object.entries(ponGroups)) {
+    const losInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los')
+    const dgaspInPon = ponCustomers.filter((customer) => customer.onuStatus === 'dgasp')
+    const unavailableInPon = ponCustomers.filter((customer) => customer.onuStatus === 'los' || customer.onuStatus === 'dgasp')
+    if (losInPon.length > 0 && losInPon.length === ponCustomers.length) {
+      networkAlerts.push({
+        level: 'critical',
+        title: `${pon} está com todos os clientes em LOS`,
+        detail: 'Possível indisponibilidade da PON, rompimento de fibra, conector ou problema em equipamento da concentração.',
+      })
+    } else if (dgaspInPon.length > 0 && dgaspInPon.length === ponCustomers.length) {
+      networkAlerts.push({
+        level: 'critical',
+        title: `${pon} está com todos os clientes em D-GASP`,
+        detail: 'Indica possível queda de energia geral ou interrupção no mesmo trecho. Verifique alimentação e rede de alimentação/energia da região.',
+      })
+    } else if (ponCustomers.length >= 2 && unavailableInPon.length === ponCustomers.length) {
+      networkAlerts.push({
+        level: 'critical',
+        title: `${pon} está com todos os clientes indisponíveis (LOS/D-GASP)`,
+        detail: 'A concentração de estados em uma PON pode indicar interrupção de fibra, alimentação ou falha de equipamento no trecho comum.',
+      })
+    } else {
+      for (const status of ['los', 'dgasp'] as const) {
+        const affected = ponCustomers.filter((customer) => customer.onuStatus === status)
+        if (affected.length >= 2) {
+          networkAlerts.push({
+            level: affected.length === ponCustomers.length ? 'critical' : 'warning',
+            title: `${affected.length} clientes da ${pon} estão em ${statusLabel(status)}`,
+            detail: affected.map((customer) => customer.name).join(', ') +
+              '. Situação concentrada pode indicar problema em CTO/splitter, fibra comum ou alimentação do trecho.',
+          })
+        }
+      }
+    }
+
+    const altered = ponCustomers.filter((customer) =>
+      customer.onuStatus !== 'los' && signalAnalysis(customer.rxOnu, customer.rxOlt).altered,
+    )
+    if (altered.length >= 2) {
+      networkAlerts.push({
+        level: 'warning',
+        title: `Sinal alterado em ${altered.length} clientes da ${pon}`,
+        detail: 'Oscilações ou níveis ópticos fora do padrão em vários clientes podem indicar perda no trecho, CTO ou splitter.',
+      })
+    }
+  }
+
+  const sortedAlerts = networkAlerts.sort((a, b) =>
+    ({ critical: 0, warning: 1, info: 2 }[a.level] - { critical: 0, warning: 1, info: 2 }[b.level]),
+  )
 
   const saveExternal = () => {
     localStorage.setItem('external-situation', external)
@@ -17,8 +110,14 @@ export default function Alerts() {
       <div className="alerts-grid">
         <section className="card">
           <h3>Alertas de rede</h3>
-          <div className="alert"><b>Sinal alterado</b><span>Clientes com leitura óptica fora do padrão exigem análise.</span></div>
-          <div className="alert"><b>Equipamentos sem sinal</b><span>Verifique ONU/LOS e possíveis rompimentos de fibra.</span></div>
+          {sortedAlerts.length === 0 ? (
+            <div className="network-alert info"><b>Nenhum alerta crítico no momento</b><span>Não há LOS, D-GASP ou concentração de sinal alterado identificada.</span></div>
+          ) : sortedAlerts.map((alert, index) => (
+            <div className={`network-alert ${alert.level}`} key={`${alert.title}-${index}`}>
+              <b>{alert.title}</b>
+              <span>{alert.detail}</span>
+            </div>
+          ))}
         </section>
         <section className="card">
           <h3>Possível situação externa</h3>
