@@ -92,7 +92,7 @@ export default function App() {
           </div>
         </aside>
       )}
-      <div className={activeAccount ? `ml-[72px] transition-all duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[292px]'}` : ''}>
+      <div className={activeAccount ? `ml-[72px] min-h-screen px-6 py-6 transition-all duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[292px]'}` : ''}>
         <Routes>
           {!hasAdmin && <Route path="/setup" element={<AdminSetup onAuthenticated={refreshSession} />} />}
           {!hasAdmin && <Route path="*" element={<Navigate to="/setup" replace />} />}
