@@ -86,7 +86,24 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
     setComment('')
   }
 
-  const readings = c.signalHistory.length ? c.signalHistory : [{ at: 'Agora', rxOnu: c.rxOnu, rxOlt: c.rxOlt }]
+  const now = new Date()
+  const customerSeed = c.id.split('').reduce((sum, character) => sum + character.charCodeAt(0), 0)
+  const readings = noLight
+    ? [{ at: 'Agora', rxOnu: c.rxOnu, rxOlt: c.rxOlt }]
+    : Array.from({ length: 25 }, (_, index) => {
+      const hoursAgo = 24 - index
+      const timestamp = new Date(now.getTime() - hoursAgo * 60 * 60 * 1000)
+      const wave = Math.sin((index + customerSeed) * 0.72) * 0.65
+      const secondaryWave = Math.cos((index + customerSeed) * 0.31) * 0.35
+      const isCurrent = index === 24
+      return {
+        at: isCurrent
+          ? timestamp.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : timestamp.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        rxOnu: isCurrent ? c.rxOnu : Number((c.rxOnu + wave + secondaryWave).toFixed(1)),
+        rxOlt: isCurrent ? c.rxOlt : Number((c.rxOlt + wave * 0.72 + secondaryWave * 0.55).toFixed(1)),
+      }
+    })
   const onuValues = readings.map((reading) => reading.rxOnu)
   const oltValues = readings.map((reading) => reading.rxOlt)
   const allValues = [...onuValues, ...oltValues]
@@ -100,6 +117,9 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
   }).join(' ')
   const onuPoints = makePoints(onuValues)
   const oltPoints = makePoints(oltValues)
+  const chartTimeIndexes = readings.length > 1
+    ? Array.from(new Set([0, 6, 12, 18, 24].filter((index) => index < readings.length)))
+    : [0]
   const variation = onuValues.length > 1 ? Math.max(...onuValues) - Math.min(...onuValues) : 0
   const signalSummary = noLight
     ? 'Sem leitura de sinal: o equipamento está em LOS.'
@@ -161,7 +181,7 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
                   <polyline points={oltPoints} fill="none" stroke="var(--warn)" strokeWidth="1.5" />
                 </svg>
                 <div className="signal-legend"><span><i className="onu" />Rx ONU</span><span><i className="olt" />Rx OLT</span></div>
-                <div className="signal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
+                <div className="signal-times">{chartTimeIndexes.map((index) => <span key={readings[index].at}>{readings[index].at}</span>)}</div>
                 <small className="signal-expand-hint">Clique para ampliar e consultar os valores</small>
               </button>
               <div className="info-note">{signalSummary}</div>
@@ -286,7 +306,7 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
                   )
                 })()}
               </svg>
-              <div className="signal-modal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
+              <div className="signal-modal-times">{chartTimeIndexes.map((index) => <span key={readings[index].at}>{readings[index].at}</span>)}</div>
             </div>
             <div className="signal-legend signal-modal-legend"><span><i className="onu" />Rx ONU</span><span><i className="olt" />Rx OLT</span></div>
           </section>
