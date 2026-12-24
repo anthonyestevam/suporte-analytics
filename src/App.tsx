@@ -58,7 +58,7 @@ export default function App() {
   return (
     <>
       {activeAccount && (
-        <aside className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-[var(--hairline)] bg-[var(--alt)] p-3 shadow-sm w-[72px] ${sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[240px]'}`}>
+        <aside className={`fixed inset-y-0 left-0 z-30 flex flex-col border-r border-[var(--hairline)] bg-[var(--alt)] p-3 shadow-sm w-[72px] ${sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-[260px]'}`}>
           <div className={`flex h-12 items-center ${sidebarCollapsed ? 'lg:justify-center' : 'lg:justify-between'} justify-center`}>
             <Link to="/" className="hidden text-base font-semibold tracking-tight text-[var(--ink)] no-underline lg:block">
               {sidebarCollapsed ? 'SA' : 'Suporte Analytics'}
@@ -92,7 +92,7 @@ export default function App() {
           </div>
         </aside>
       )}
-      <div className={activeAccount ? `ml-[72px] transition-all duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[240px]'}` : ''}>
+      <div className={activeAccount ? `ml-[72px] transition-all duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[260px]'}` : ''}>
         <Routes>
           {!hasAdmin && <Route path="/setup" element={<AdminSetup onAuthenticated={refreshSession} />} />}
           {!hasAdmin && <Route path="*" element={<Navigate to="/setup" replace />} />}

@@ -39,7 +39,7 @@ export default function Home() {
   const onlineRate = liveCustomers.length ? Math.round((counts.online / liveCustomers.length) * 100) : 0
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] px-4 py-6 text-[var(--ink)] sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[var(--canvas)] px-5 py-6 text-[var(--ink)] sm:px-8 lg:px-12 xl:px-14">
       <div className="mx-auto max-w-[1400px]">
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -53,7 +53,7 @@ export default function Home() {
           </div>
         </header>
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo da rede">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo da rede">
           {[
             { label: 'Assinantes', value: liveCustomers.length, detail: `${onlineRate}% operando`, accent: 'text-[var(--ink)]' },
             { label: 'Online', value: counts.online, detail: 'Equipamentos ativos', accent: 'text-[var(--ok)]' },
@@ -96,7 +96,7 @@ export default function Home() {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-[var(--mid)]">
-                  <th className="px-5 py-3 font-medium">Cliente</th>
+                  <th className="py-3 pl-7 pr-5 font-medium">Cliente</th>
                   <th className="px-4 py-3 font-medium">Bairro</th>
                   <th className="px-4 py-3 font-medium">Plano</th>
                   <th className="px-4 py-3 font-medium">Equipamento</th>
@@ -110,7 +110,7 @@ export default function Home() {
                   const altered = signalAnalysis(customer.rxOnu, customer.rxOlt).altered
                   return (
                     <tr key={customer.id} tabIndex={0} onClick={() => open(customer.name)} onKeyDown={(e) => e.key === 'Enter' && open(customer.name)} className="cursor-pointer border-t border-[var(--hairline)] transition hover:bg-[var(--alt)]">
-                      <td className="px-5 py-4">
+                      <td className="pl-7 pr-5 py-4">
                         <button className="font-semibold text-[var(--ink)] hover:underline" onClick={(e) => { e.stopPropagation(); open(customer.name) }}>{customer.name}</button>
                         <div className="mt-0.5 text-xs text-[var(--mid)]">{customer.login}</div>
                       </td>
