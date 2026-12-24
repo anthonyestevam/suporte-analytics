@@ -102,7 +102,7 @@ export default function Home() {
                   <th className="px-4 py-3 font-medium">Equipamento</th>
                   <th className="px-4 py-3 font-medium">Financeiro</th>
                   <th className="px-4 py-3 font-medium">Sinal</th>
-                  <th className="px-4 py-3" />
+                  <th className="w-12 px-2 py-3" />
                 </tr>
               </thead>
               <tbody>
@@ -119,7 +119,11 @@ export default function Home() {
                       <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs ${customer.onuStatus === 'online' ? 'bg-[var(--ok)]/10 text-[var(--ok)]' : customer.onuStatus === 'los' ? 'bg-[var(--ember)]/10 text-[var(--ember)]' : 'bg-[var(--warn)]/10 text-[var(--warn)]'}`}>{onuLabel[customer.onuStatus]}</span></td>
                       <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs ${customer.financial === 'ok' ? 'bg-[var(--ok)]/10 text-[var(--ok)]' : customer.financial === 'warning' ? 'bg-[var(--warn)]/10 text-[var(--warn)]' : 'bg-[var(--ember)]/10 text-[var(--ember)]'}`}>{financialLabel[customer.financial]}</span></td>
                       <td className="px-4 py-4 font-mono">{customer.onuStatus === 'los' ? <span className="text-[var(--mid)]">Sem sinal</span> : <span className={altered ? 'text-[var(--warn)]' : 'text-[var(--ok)]'}>{customer.rxOnu.toFixed(1)} dBm</span>}</td>
-                      <td className="px-4 py-4"><button className="grid h-7 w-7 place-items-center rounded-full border border-[var(--hairline)]" onClick={(e) => { e.stopPropagation(); open(customer.name) }} aria-label={`Abrir ${customer.name}`}>›</button></td>
+                      <td className="w-12 px-2 py-4 text-center">
+                        <button className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--canvas)] p-0 text-[var(--ink)] leading-none" onClick={(e) => { e.stopPropagation(); open(customer.name) }} aria-label={`Abrir ${customer.name}`}>
+                          <span className="-mt-px block text-lg leading-none">›</span>
+                        </button>
+                      </td>
                     </tr>
                   )
                 })}
