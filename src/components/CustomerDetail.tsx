@@ -66,8 +66,18 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
     try { return JSON.parse(localStorage.getItem(commentKey) ?? '[]') } catch { return [] }
   })
   const [comment, setComment] = useState('')
+  const [signalModalOpen, setSignalModalOpen] = useState(false)
+  const [hoveredReading, setHoveredReading] = useState<number | null>(null)
 
   useEffect(() => { localStorage.setItem(commentKey, JSON.stringify(comments)) }, [commentKey, comments])
+  useEffect(() => {
+    if (!signalModalOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSignalModalOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [signalModalOpen])
 
   const addComment = () => {
     const text = comment.trim()
@@ -145,14 +155,15 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
         <Card title="Histórico do sinal do equipamento">
           {noLight ? <p className="muted">Gráfico indisponível enquanto o equipamento estiver sem sinal.</p> : (
             <>
-              <div className="signal-chart">
+              <button className="signal-chart signal-chart-button" type="button" onClick={() => setSignalModalOpen(true)} aria-label="Abrir histórico de sinal em tela ampliada">
                 <svg viewBox="0 0 300 120" role="img" aria-label="Gráfico do sinal do equipamento">
                   <polyline points={onuPoints} fill="none" stroke="var(--ok)" strokeWidth="1.5" />
                   <polyline points={oltPoints} fill="none" stroke="var(--warn)" strokeWidth="1.5" />
                 </svg>
                 <div className="signal-legend"><span><i className="onu" />Rx ONU</span><span><i className="olt" />Rx OLT</span></div>
                 <div className="signal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
-              </div>
+                <small className="signal-expand-hint">Clique para ampliar e consultar os valores</small>
+              </button>
               <div className="info-note">{signalSummary}</div>
             </>
           )}
@@ -217,6 +228,70 @@ export default function CustomerDetail({ c, onBack }: { c: Customer; onBack: () 
           <button className="btn" type="button" onClick={addComment} disabled={!comment.trim()}>Salvar comentário</button>
         </Card>
       </div>
+      {signalModalOpen && !noLight && (
+        <div className="signal-modal-backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSignalModalOpen(false)
+        }}>
+          <section className="signal-modal" role="dialog" aria-modal="true" aria-labelledby="signal-modal-title">
+            <div className="signal-modal-head">
+              <div>
+                <h2 id="signal-modal-title">Histórico de sinal</h2>
+                <p>{c.name} · {c.login}</p>
+              </div>
+              <button type="button" className="signal-modal-close" onClick={() => setSignalModalOpen(false)} aria-label="Fechar histórico de sinal">×</button>
+            </div>
+            <div className="signal-modal-chart">
+              <svg
+                viewBox="0 0 300 120"
+                role="img"
+                aria-label="Histórico interativo do sinal da ONU e da OLT"
+                onMouseMove={(event) => {
+                  const bounds = event.currentTarget.getBoundingClientRect()
+                  const svgX = ((event.clientX - bounds.left) / bounds.width) * 300
+                  const points = readings.map((_, index) => readings.length === 1 ? 150 : 10 + (index * 280) / (readings.length - 1))
+                  const nearest = points.reduce((best, point, index) => Math.abs(point - svgX) < Math.abs(points[best] - svgX) ? index : best, 0)
+                  setHoveredReading(nearest)
+                }}
+                onMouseLeave={() => setHoveredReading(null)}
+              >
+                <polyline points={onuPoints} fill="none" stroke="var(--ok)" strokeWidth="2" />
+                <polyline points={oltPoints} fill="none" stroke="var(--warn)" strokeWidth="2" />
+                {readings.map((reading, index) => {
+                  const x = readings.length === 1 ? 150 : 10 + (index * 280) / (readings.length - 1)
+                  const onuY = 105 - ((reading.rxOnu - min) / range) * 85
+                  const oltY = 105 - ((reading.rxOlt - min) / range) * 85
+                  return (
+                    <g key={reading.at}>
+                      <circle cx={x} cy={onuY} r="2.5" fill="var(--ok)" />
+                      <circle cx={x} cy={oltY} r="2.5" fill="var(--warn)" />
+                    </g>
+                  )
+                })}
+                {hoveredReading !== null && (() => {
+                  const reading = readings[hoveredReading]
+                  const x = readings.length === 1 ? 150 : 10 + (hoveredReading * 280) / (readings.length - 1)
+                  const onuY = 105 - ((reading.rxOnu - min) / range) * 85
+                  const oltY = 105 - ((reading.rxOlt - min) / range) * 85
+                  const tooltipX = Math.max(4, Math.min(188, x - 56))
+                  return (
+                    <g>
+                      <line x1={x} y1="8" x2={x} y2="105" stroke="var(--mid)" strokeDasharray="3 3" />
+                      <circle cx={x} cy={onuY} r="4" fill="var(--paper)" stroke="var(--ok)" strokeWidth="2" />
+                      <circle cx={x} cy={oltY} r="4" fill="var(--paper)" stroke="var(--warn)" strokeWidth="2" />
+                      <rect x={tooltipX} y="8" width="108" height="49" rx="6" fill="var(--paper)" stroke="var(--hairline)" />
+                      <text x={tooltipX + 6} y="20" fontSize="7" fill="var(--ink)">{reading.at} · ONU {reading.rxOnu} dBm</text>
+                      <text x={tooltipX + 6} y="31" fontSize="7" fill="var(--ink)">OLT {reading.rxOlt} dBm</text>
+                      <text x={tooltipX + 6} y="44" fontSize="6" fill="var(--mid)">Passe o mouse para navegar</text>
+                    </g>
+                  )
+                })()}
+              </svg>
+              <div className="signal-modal-times">{readings.map((reading) => <span key={reading.at}>{reading.at}</span>)}</div>
+            </div>
+            <div className="signal-legend signal-modal-legend"><span><i className="onu" />Rx ONU</span><span><i className="olt" />Rx OLT</span></div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }
