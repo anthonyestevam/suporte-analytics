@@ -39,7 +39,7 @@ export default function Home() {
   const onlineRate = liveCustomers.length ? Math.round((counts.online / liveCustomers.length) * 100) : 0
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] px-5 py-6 text-[var(--ink)] sm:px-8 lg:px-12 xl:px-14">
+    <div className="min-h-screen bg-[var(--canvas)] px-6 py-6 text-[var(--ink)] sm:px-10 lg:px-12 xl:px-16">
       <div className="mx-auto max-w-[1400px]">
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
