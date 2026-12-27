@@ -27,6 +27,8 @@ A plataforma tem como finalidade reduzir o tempo gasto na interpretação de dad
 
 > As análises auxiliam a investigação e não substituem validações técnicas presenciais ou remotas necessárias em cada atendimento.
 
+> ℹ️ **Dados fictícios:** os dados de clientes, sinais, indicadores e demais registros utilizados nesta demonstração são fictícios e servem exclusivamente para apresentação e validação da interface.
+
 ## 📊 Capacidades da plataforma
 
 - painel de clientes e indicadores operacionais;
