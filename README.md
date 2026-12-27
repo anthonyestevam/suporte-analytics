@@ -91,7 +91,7 @@ Regras sensíveis e credenciais administrativas ficam no backend e não devem se
 O Suporte Analytics conta com uma arquitetura preparada para integrações futuras com sistemas utilizados pelo provedor, incluindo:
 
 - **Elleven ERP**
-- **Archolt ERP**
+- **Archolt**
 - sistemas de CRM, monitoramento, provisionamento e gestão
 
 Estas integrações podem ser implementadas por adaptadores no backend, com:
