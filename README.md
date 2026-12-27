@@ -4,6 +4,14 @@ O **Suporte Analytics** é uma plataforma voltada ao apoio de equipes de suporte
 
 O projeto oferece uma visão organizada do ambiente dos clientes, facilita a identificação de alterações e oscilações de sinal e reúne orientações para investigação de instabilidades e dificuldades de conectividade.
 
+## 🎬 Demonstração
+
+<video src="./assets/demo.mp4" controls muted playsinline>
+  Seu navegador não suporta a reprodução de vídeos incorporados.
+</video>
+
+[▶️ Abrir vídeo da demonstração](./assets/demo.mp4)
+
 ## 🎯 Objetivo
 
 Centralizar indicadores e informações relevantes para ajudar a equipe de suporte a:
