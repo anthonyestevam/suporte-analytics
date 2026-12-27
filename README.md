@@ -71,34 +71,37 @@ Funcionalidades presentes ou em evolução no projeto:
 ### Hospedagem
 
 - **Vercel**
+- **Supabase** para backend, autenticação e banco de dados
 
 ### Estado atual
 
-Neste momento, parte dos dados é representada por dados mockados e parte da autenticação utiliza armazenamento no navegador. Essa implementação é adequada para desenvolvimento e validação da interface, mas está prevista a evolução para um backend com persistência, regras de segurança e gerenciamento de sessão mais robustos.
+A versão publicada contém o backend implementado e preparado para o ambiente de produção, com persistência de dados, autenticação, perfis e permissões. O backend utiliza o **Supabase**, incluindo PostgreSQL, autenticação e políticas de segurança por linha (RLS). Dados fictícios podem permanecer disponíveis em cenários de demonstração ou desenvolvimento.
 
-## Próxima evolução de backend
+## Backend implementado
 
-A arquitetura planejada prevê a utilização do **Supabase** para:
+A arquitetura de backend já contempla:
 
-- autenticação;
-- banco PostgreSQL;
+- autenticação de usuários;
+- banco PostgreSQL no Supabase;
 - perfis e permissões;
 - políticas de segurança por linha (RLS);
 - persistência dos dados operacionais;
 - APIs e funções de backend;
-- base para integrações futuras.
+- base extensível para integrações externas.
 
-O backend será usado para evitar que regras sensíveis, credenciais e dados fiquem apenas no navegador e para permitir o crescimento seguro da plataforma.
+A camada backend protege regras sensíveis e dados operacionais, evitando que credenciais e informações críticas sejam mantidas ou processadas somente no navegador. A integração com os ERPs pode ser adicionada sem alterar a estrutura principal da plataforma.
 
-## Integrações futuras
+## Integrações com ERPs
 
-O projeto está planejado para evoluir com integrações aos sistemas utilizados pelo provedor, incluindo:
+Esta cópia do projeto pode ser publicada **sem a integração ativa com ERPs**. O backend foi estruturado para permitir a implementação posterior das integrações com os sistemas utilizados pelo provedor, incluindo:
 
 - **Elleven ERP**;
 - **Archolt ERP**;
 - outros sistemas de gestão, CRM, monitoramento e provisionamento.
 
-Essas integrações deverão ser realizadas por meio de adaptadores no backend, com normalização dos dados, controle de permissões, registro de erros e proteção das credenciais dos ERPs.
+As integrações podem ser desenvolvidas por meio de adaptadores no backend, com documentação e credenciais específicas de cada sistema. A implementação prevista inclui normalização dos dados, controle de permissões, registro de erros, mecanismos de sincronização e proteção das credenciais dos ERPs.
+
+Portanto, a ausência dessas integrações nesta cópia não limita a arquitetura do projeto: elas podem ser habilitadas em uma implantação posterior, conforme os endpoints, métodos de autenticação e contratos disponibilizados por Elleven e Archolt.
 
 ## Como executar localmente
 
