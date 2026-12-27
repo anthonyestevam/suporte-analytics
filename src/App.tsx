@@ -9,7 +9,7 @@ import AccountSettings from './pages/AccountSettings'
 import Troubleshooting from './pages/Troubleshooting'
 import SpeedTest from './pages/SpeedTest'
 import Alerts from './pages/Alerts'
-import { clearSession, getAccounts, getSession } from './auth'
+import { accountFromUser, getProfile, signOut, supabase, type Account } from './auth'
 
 type Theme = 'dark' | 'light'
 
@@ -23,9 +23,41 @@ const navItems = [
 
 export default function App() {
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('theme') as Theme) ?? 'dark')
-  const [sessionVersion, setSessionVersion] = useState(0)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [loadingSession, setLoadingSession] = useState(true)
+  const [activeAccount, setActiveAccount] = useState<Account | null>(null)
   const location = useLocation()
+
+  useEffect(() => {
+    let mounted = true
+
+    async function loadSession() {
+      const { data } = await supabase.auth.getSession()
+      if (!mounted) return
+      if (!data.session) {
+        setActiveAccount(null)
+        setLoadingSession(false)
+        return
+      }
+      try {
+        const profile = await getProfile(data.session.user.id)
+        if (mounted) setActiveAccount(accountFromUser(data.session.user, profile))
+      } catch {
+        if (mounted) setActiveAccount(null)
+      } finally {
+        if (mounted) setLoadingSession(false)
+      }
+    }
+
+    loadSession()
+    const { data: subscription } = supabase.auth.onAuthStateChange(() => {
+      loadSession()
+    })
+    return () => {
+      mounted = false
+      subscription.subscription.unsubscribe()
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -44,16 +76,12 @@ export default function App() {
     document.title = `Suporte Analytics - ${section}`
   }, [location.pathname])
 
-  const accounts = getAccounts()
-  const hasAdmin = accounts.some((account) => account.role === 'admin')
-  const session = getSession()
-  const activeAccount = session ? accounts.find((account) => account.id === session.accountId) : undefined
-  const refreshSession = () => setSessionVersion((version) => version + 1)
-
-  function logout() {
-    clearSession()
-    refreshSession()
+  async function logout() {
+    await signOut()
+    setActiveAccount(null)
   }
+
+  if (loadingSession) return <main className="auth-page"><div className="auth-card">Carregando...</div></main>
 
   return (
     <>
@@ -94,10 +122,9 @@ export default function App() {
       )}
       <div className={activeAccount ? `ml-[72px] min-h-screen px-6 py-6 transition-all duration-200 ${sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[292px]'}` : ''}>
         <Routes>
-          {!hasAdmin && <Route path="/setup" element={<AdminSetup onAuthenticated={refreshSession} />} />}
-          {!hasAdmin && <Route path="*" element={<Navigate to="/setup" replace />} />}
-          {hasAdmin && !activeAccount && <Route path="/login" element={<Login onAuthenticated={refreshSession} />} />}
-          {hasAdmin && !activeAccount && <Route path="*" element={<Navigate to="/login" replace />} />}
+          {!activeAccount && <Route path="/setup" element={<AdminSetup onAuthenticated={() => setLoadingSession(true)} />} />}
+          {!activeAccount && <Route path="/login" element={<Login onAuthenticated={() => setLoadingSession(true)} />} />}
+          {!activeAccount && <Route path="*" element={<Navigate to="/login" replace />} />}
           {activeAccount && (
             <>
               <Route path="/" element={<main><Home /></main>} />
@@ -112,7 +139,6 @@ export default function App() {
           )}
         </Routes>
       </div>
-      <span hidden>{sessionVersion}</span>
     </>
   )
 }

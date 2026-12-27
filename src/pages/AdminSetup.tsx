@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createId, hashPassword, isStrongPassword, passwordPolicyMessage, saveAccounts, setSession } from '../auth'
+import { isStrongPassword, passwordPolicyMessage, signUp, supabase } from '../auth'
 
 export default function AdminSetup({ onAuthenticated }: { onAuthenticated: () => void }) {
   const navigate = useNavigate()
@@ -16,17 +16,12 @@ export default function AdminSetup({ onAuthenticated }: { onAuthenticated: () =>
     setError('')
     if (!isStrongPassword(form.password)) return setError(passwordPolicyMessage)
     if (form.password !== form.confirmPassword) return setError('A confirmação da senha não corresponde.')
-    const account = {
-      id: createId(),
-      firstName: form.firstName.trim(),
-      lastName: form.lastName.trim(),
-      email: form.email.trim().toLowerCase(),
-      passwordHash: await hashPassword(form.password),
-      role: 'admin' as const,
-      createdAt: new Date().toISOString(),
-    }
-    saveAccounts([account])
-    setSession(account.id)
+    const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim()
+    const { data, error: signUpError } = await signUp(form.email, form.password, fullName)
+    if (signUpError) return setError(signUpError.message)
+    if (!data.session) return setError('Cadastro realizado. Confirme o e-mail e entre para concluir a configuração.')
+    const { error: claimError } = await supabase.rpc('claim_first_admin')
+    if (claimError) return setError(claimError.message)
     onAuthenticated()
     navigate('/', { replace: true })
   }

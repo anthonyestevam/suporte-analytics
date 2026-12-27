@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getAccounts, hashPassword, setSession } from '../auth'
+import { signIn, supabase } from '../auth'
 
 export default function Login({ onAuthenticated }: { onAuthenticated: () => void }) {
   const navigate = useNavigate()
@@ -13,14 +13,13 @@ export default function Login({ onAuthenticated }: { onAuthenticated: () => void
     event.preventDefault()
     setError('')
     setSubmitting(true)
-    const passwordHash = await hashPassword(password)
-    const account = getAccounts().find((item) => item.email.toLowerCase() === email.trim().toLowerCase() && item.passwordHash === passwordHash)
+    const { error: signInError } = await signIn(email, password)
     setSubmitting(false)
-    if (!account) {
+    if (signInError) {
       setError('Login ou senha inválidos.')
       return
     }
-    setSession(account.id)
+    await supabase.rpc('claim_first_admin')
     onAuthenticated()
     navigate('/', { replace: true })
   }
