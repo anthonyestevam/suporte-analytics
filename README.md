@@ -6,11 +6,9 @@ O projeto oferece uma visão organizada do ambiente dos clientes, facilita a ide
 
 ## 🎬 Demonstração
 
-<video src="./assets/demo.mp4" controls muted playsinline>
-  Seu navegador não suporta a reprodução de vídeos incorporados.
-</video>
+[![Assistir à demonstração completa no YouTube](https://img.youtube.com/vi/83u5-VeMsLQ/maxresdefault.jpg)](https://youtu.be/83u5-VeMsLQ)
 
-[▶️ Abrir vídeo da demonstração](./assets/demo.mp4)
+[▶️ Assistir à demonstração no YouTube](https://youtu.be/83u5-VeMsLQ)
 
 ## 🎯 Objetivo
 
